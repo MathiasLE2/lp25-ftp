@@ -1,6 +1,6 @@
 /**
  * @file interface.h
- * @brief Interface ncurses et animations (responsable : Arthur).
+ * @brief Interface ncurses et animations (responsable : Mathias).
  */
 #ifndef INTERFACE_H
 #define INTERFACE_H

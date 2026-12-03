@@ -1,6 +1,6 @@
 /**
  * @file fichiers.c
- * @brief Opérations sur le système de fichiers du serveur (à compléter par Louis).
+ * @brief Opérations sur le système de fichiers du serveur (à compléter : à attribuer, Louis ou Antoine).
  */
 #include "serveur/serveur.h"
 

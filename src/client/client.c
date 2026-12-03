@@ -1,6 +1,6 @@
 /**
  * @file client.c
- * @brief Actions de haut niveau du client (à compléter par Antoine).
+ * @brief Actions de haut niveau du client (à compléter par Mathias).
  */
 #include <stdlib.h>
 #include <unistd.h>

@@ -1,6 +1,6 @@
 /**
  * @file authentification.c
- * @brief Authentification par mot de passe (à compléter par Louis).
+ * @brief Authentification par mot de passe (à compléter : à attribuer, Louis ou Antoine).
  */
 #include "serveur/serveur.h"
 

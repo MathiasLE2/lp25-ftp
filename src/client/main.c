@@ -1,6 +1,6 @@
 /**
  * @file main.c
- * @brief Point d'entrée du client : options getopt_long et mode direct (Antoine).
+ * @brief Point d'entrée du client : options getopt_long et mode direct (Mathias).
  */
 #include <getopt.h>
 #include <stdio.h>

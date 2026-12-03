@@ -1,6 +1,6 @@
 /**
  * @file serveur.h
- * @brief Serveur FTP (responsable : Louis).
+ * @brief Serveur FTP (responsable : à attribuer, Louis ou Antoine).
  */
 #ifndef SERVEUR_H
 #define SERVEUR_H
