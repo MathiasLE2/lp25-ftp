@@ -1,6 +1,6 @@
 /**
  * @file serveur.c
- * @brief Boucle d'écoute, authentification et requêtes (à compléter par Louis).
+ * @brief Boucle d'écoute, authentification et requêtes (à compléter : à attribuer, Louis ou Antoine).
  */
 #include <stdio.h>
 

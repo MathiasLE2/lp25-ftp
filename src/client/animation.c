@@ -1,6 +1,6 @@
 /**
  * @file animation.c
- * @brief Animations Mario (brut) et Sonic (compressé) (à compléter par Arthur).
+ * @brief Animations Mario (brut) et Sonic (compressé) (à compléter par Mathias).
  */
 #include "client/interface.h"
 

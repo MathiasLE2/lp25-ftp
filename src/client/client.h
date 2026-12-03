@@ -1,6 +1,6 @@
 /**
  * @file client.h
- * @brief Client FTP : connexion et actions de haut niveau (responsable : Antoine).
+ * @brief Client FTP : connexion et actions de haut niveau (responsable : Mathias).
  */
 #ifndef CLIENT_H
 #define CLIENT_H

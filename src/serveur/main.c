@@ -1,6 +1,6 @@
 /**
  * @file main.c
- * @brief Point d'entrée du serveur : options getopt_long (Louis).
+ * @brief Point d'entrée du serveur : options getopt_long (à attribuer, Louis ou Antoine).
  */
 #include <getopt.h>
 #include <stdio.h>
