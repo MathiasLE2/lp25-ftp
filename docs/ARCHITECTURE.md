@@ -180,12 +180,28 @@ Chacun écrit aussi les commentaires doxygen et les tests de sa partie, et prés
 
 ## 6. Ordre de réalisation
 
-1. **Les quatre ensemble (1 séance)** : valider ce document, figer `protocol.h` et les `.h`, créer l'arborescence, le Makefile et un `.clang-format` qui applique les conventions du sujet. Chacun crée sa branche.
-2. **Fondations** : Mathias livre `network.c` en premier (les autres en dépendent). En parallèle, Louis fait le serveur mono-connexion avec AUTH et LIST, Antoine l'envoi d'un seul fichier en chunks, Arthur l'UI ncurses sur des données locales et une animation avec un débit simulé.
-3. **Premier bout en bout** : envoi brut d'un fichier client → serveur, puis téléchargement.
-4. **Fonctionnalités** : dossiers récursifs, suppression, compression, mode multi, branchement de l'UI et des animations sur le vrai débit.
-5. **Robustesse** : cas d'erreur (pointeurs NULL, connexion coupée, chemin inexistant, droits refusés, `../`), `valgrind` sur client et serveur, relecture croisée des conventions.
-6. **Soutenance** : contexte, choix techniques (protocole, fork vs threads, zlib), difficultés, RETEX, conclusion.
+Choix de l'équipe : on fait d'abord fonctionner **un seul client à la fois** (mode par défaut du sujet), puis on ajoute le mode `-m` plusieurs clients.
+
+### Phase 1 : un seul client
+
+1. **Les quatre ensemble (1 séance)** : valider ce document et figer `protocol.h`. Chacun crée sa branche.
+2. **En parallèle, sans attendre les autres** :
+   - Mathias : `network.c` en premier (les autres en dépendent), puis `client/main.c` et `client.c`.
+   - Louis : boucle du serveur mono-connexion (`listen`, puis `accept` d'un client, traitement, retour à `accept`), authentification, `fs_resolve_safe` et `fs_list`.
+   - Antoine : `compress.c` et `transfer_total_size`, testables seuls ; puis l'envoi d'un fichier en chunks, testé dans un fichier local.
+   - Arthur : menu ncurses sur le disque local et animations Mario et Sonic avec un faux débit.
+3. **Premier bout en bout** : authentification, LIST, envoi brut d'un fichier, téléchargement.
+4. **Compléter** : dossiers récursifs, suppression, compression, branchement de l'UI et des animations sur le vrai débit.
+
+### Phase 2 : plusieurs clients
+
+5. **Mode `-m`** (Louis) : après `accept`, `fork()` ; le fils traite le client et se termine, le père retourne à `accept`. Ajouter un gestionnaire `SIGCHLD` avec `waitpid(-1, NULL, WNOHANG)` pour éviter les zombies. Comme `server_handle_client` est déjà isolée en phase 1, c'est une vingtaine de lignes.
+6. **Tests à plusieurs** : deux clients qui envoient en même temps, deux clients sur le même fichier.
+
+### Fin de projet
+
+7. **Robustesse** : cas d'erreur (pointeurs NULL, connexion coupée, chemin inexistant, droits refusés, `../`), `valgrind` sur client et serveur, relecture croisée des conventions.
+8. **Soutenance** : contexte, choix techniques (protocole, fork vs threads, zlib), difficultés, RETEX, conclusion.
 
 ## 7. Points à faire confirmer par l'enseignant
 
