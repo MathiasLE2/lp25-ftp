@@ -1,6 +1,6 @@
 # LP25 : serveur et client FTP
 
-Projet LP25 (A26) à 4 personnes. Sujet : [docs/SUJET.md](docs/SUJET.md). Architecture et répartition : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Projet LP25 (A26) à 4 personnes. Sujet : [docs/SUJET.md](docs/SUJET.md). Architecture : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Qui fait quoi : [docs/TACHES.md](docs/TACHES.md). Correspondance des noms : [docs/NOMS.md](docs/NOMS.md).
 
 ## Compiler (Linux)
 

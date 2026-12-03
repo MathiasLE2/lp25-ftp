@@ -34,13 +34,13 @@ int main(int argc, char *argv[]) {
             afficher_aide(argv[0]);
             return EXIT_SUCCESS;
         case 'P':
-            cfg.port = (uint16_t)atoi(optarg); /* TODO : valider avec strtol */
+            cfg.port = (uint16_t)atoi(optarg); /* TODO [serveur : Louis ou Antoine] : valider avec strtol */
             break;
         case 'p':
             cfg.mot_de_passe = optarg;
             break;
         case 'r':
-            cfg.racine = optarg; /* TODO : realpath() */
+            cfg.racine = optarg; /* TODO [serveur : Louis ou Antoine] : realpath() */
             break;
         case 'm':
             cfg.multi = true;
