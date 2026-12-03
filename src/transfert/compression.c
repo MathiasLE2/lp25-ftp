@@ -12,7 +12,7 @@ int compresser_bloc(const uint8_t *src, uint32_t longueur_src, uint8_t **dst,
     (void)longueur_src;
     (void)dst;
     (void)longueur_dst;
-    return -1; /* TODO : compressBound() puis compress2() */
+    return -1; /* TODO [Arthur] : compressBound() puis compress2() */
 }
 
 int decompresser_bloc(const uint8_t *src, uint32_t longueur_src, uint32_t longueur_brute,
@@ -21,5 +21,5 @@ int decompresser_bloc(const uint8_t *src, uint32_t longueur_src, uint32_t longue
     (void)longueur_src;
     (void)longueur_brute;
     (void)dst;
-    return -1; /* TODO : uncompress() */
+    return -1; /* TODO [Arthur] : uncompress() */
 }

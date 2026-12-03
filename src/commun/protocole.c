@@ -11,13 +11,13 @@
 void protocole_encoder_entete(const entete_message *entete, uint8_t *sortie) {
     (void)entete;
     (void)sortie;
-    /* TODO : sortie[0] = type, sortie[1] = drapeaux, sortie[2..3] = 0, sortie[4..7] = longueur */
+    /* TODO [réseau : Louis ou Antoine] : sortie[0] = type, sortie[1] = drapeaux, sortie[2..3] = 0, sortie[4..7] = longueur */
 }
 
 void protocole_decoder_entete(const uint8_t *entree, entete_message *entete) {
     (void)entree;
     (void)entete;
-    /* TODO */
+    /* TODO [réseau : Louis ou Antoine] */
 }
 
 size_t protocole_encoder_element(const info_element *element, uint8_t *tampon,
@@ -25,12 +25,12 @@ size_t protocole_encoder_element(const info_element *element, uint8_t *tampon,
     (void)element;
     (void)tampon;
     (void)taille_tampon;
-    return 0; /* TODO */
+    return 0; /* TODO [réseau : Louis ou Antoine] */
 }
 
 int protocole_decoder_element(const uint8_t *tampon, size_t len, info_element *element) {
     (void)tampon;
     (void)len;
     (void)element;
-    return -1; /* TODO : vérifier len et longueur_chemin < LONGUEUR_CHEMIN_MAX */
+    return -1; /* TODO [réseau : Louis ou Antoine] : vérifier len et longueur_chemin < LONGUEUR_CHEMIN_MAX */
 }

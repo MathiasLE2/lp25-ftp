@@ -23,7 +23,7 @@ Le README ne donne **aucune date de rendu ni de soutenance** : à vérifier sur 
 
 ## 2. Vue d'ensemble
 
-Un dossier par module du sujet, et chaque dossier a un seul responsable. Les noms sont en français : `network` du sujet devient `reseau/`, `server` devient `serveur/`, `transfer` devient `transfert/`, et `client` reste `client/`. La correspondance complète anglais, français est dans [NOMS.md](NOMS.md).
+Un dossier par module du sujet, et chaque dossier a un seul responsable. La liste des tâches par personne est dans [TACHES.md](TACHES.md). Les noms sont en français : `network` du sujet devient `reseau/`, `server` devient `serveur/`, `transfer` devient `transfert/`, et `client` reste `client/`. La correspondance complète anglais, français est dans [NOMS.md](NOMS.md).
 
 ```mermaid
 flowchart LR
