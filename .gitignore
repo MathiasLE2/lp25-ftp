@@ -1,0 +1,6 @@
+build/
+ftp_server
+ftp_client
+*.o
+*.d
+docs/html/
