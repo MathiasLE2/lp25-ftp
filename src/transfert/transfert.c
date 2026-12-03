@@ -6,7 +6,7 @@
 
 uint64_t transfert_taille_totale(const char *chemin) {
     (void)chemin;
-    return 0; /* TODO */
+    return 0; /* TODO [Arthur] */
 }
 
 int transfert_envoyer_chemin(int fd, const char *chemin, bool compresser, rappel_progression rappel,
@@ -16,7 +16,7 @@ int transfert_envoyer_chemin(int fd, const char *chemin, bool compresser, rappel
     (void)compresser;
     (void)rappel;
     (void)donnees_utilisateur;
-    return -1; /* TODO */
+    return -1; /* TODO [Arthur] */
 }
 
 int transfert_recevoir_chemin(int fd, const char *dossier_dest, rappel_progression rappel,
@@ -25,5 +25,5 @@ int transfert_recevoir_chemin(int fd, const char *dossier_dest, rappel_progressi
     (void)dossier_dest;
     (void)rappel;
     (void)donnees_utilisateur;
-    return -1; /* TODO */
+    return -1; /* TODO [Arthur] */
 }

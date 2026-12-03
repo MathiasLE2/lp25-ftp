@@ -56,7 +56,7 @@ int main(int argc, char *argv[]) {
             cfg.hote = optarg;
             break;
         case 'P':
-            cfg.port = (uint16_t)atoi(optarg); /* TODO : valider avec strtol */
+            cfg.port = (uint16_t)atoi(optarg); /* TODO [Mathias] : valider avec strtol */
             break;
         case 'p':
             cfg.mot_de_passe = optarg;
@@ -91,7 +91,7 @@ int main(int argc, char *argv[]) {
         afficher_aide(argv[0]);
         return EXIT_FAILURE;
     }
-    /* TODO : demander le mot de passe sans écho si absent (termios) */
+    /* TODO [Mathias] : demander le mot de passe sans écho si absent (termios) */
 
     int fd = client_connecter(&cfg);
     if (fd < 0) {

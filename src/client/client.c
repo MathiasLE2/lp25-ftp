@@ -10,7 +10,7 @@
 
 int client_connecter(const config_client *cfg) {
     (void)cfg;
-    return -1; /* TODO : reseau_connecter puis MSG_AUTH */
+    return -1; /* TODO [Mathias] : reseau_connecter puis MSG_AUTH */
 }
 
 int client_envoyer(int fd, const char *chemin, bool compresser, rappel_progression rappel,
@@ -20,7 +20,7 @@ int client_envoyer(int fd, const char *chemin, bool compresser, rappel_progressi
     (void)compresser;
     (void)rappel;
     (void)donnees_utilisateur;
-    return -1; /* TODO : MSG_ELEMENT... via transfert_envoyer_chemin */
+    return -1; /* TODO [Mathias] : MSG_ELEMENT... via transfert_envoyer_chemin */
 }
 
 int client_telecharger(int fd, const char *distant, const char *dossier_local,
@@ -30,13 +30,13 @@ int client_telecharger(int fd, const char *distant, const char *dossier_local,
     (void)dossier_local;
     (void)rappel;
     (void)donnees_utilisateur;
-    return -1; /* TODO : MSG_TELECHARGER puis transfert_recevoir_chemin */
+    return -1; /* TODO [Mathias] : MSG_TELECHARGER puis transfert_recevoir_chemin */
 }
 
 int client_supprimer(int fd, const char *distant) {
     (void)fd;
     (void)distant;
-    return -1; /* TODO : MSG_SUPPRIMER */
+    return -1; /* TODO [Mathias] : MSG_SUPPRIMER */
 }
 
 int client_lister(int fd, const char *distant, element_distant **elements, size_t *nombre) {
@@ -44,7 +44,7 @@ int client_lister(int fd, const char *distant, element_distant **elements, size_
     (void)distant;
     (void)elements;
     (void)nombre;
-    return -1; /* TODO : MSG_LISTER */
+    return -1; /* TODO [Mathias] : MSG_LISTER */
 }
 
 void client_liberer_liste(element_distant *elements, size_t nombre) {

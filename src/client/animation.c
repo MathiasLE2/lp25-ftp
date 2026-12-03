@@ -9,5 +9,5 @@ void animation_progression(const stats_transfert *stats, void *donnees_utilisate
     if (stats == NULL) {
         return;
     }
-    /* TODO : vitesse du personnage et nombre de colis selon stats->debit_octets_s */
+    /* TODO [Mathias] : vitesse du personnage et nombre de colis selon stats->debit_octets_s */
 }
