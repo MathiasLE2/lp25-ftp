@@ -1,6 +1,6 @@
 /**
  * @file compression.h
- * @brief Compression des blocs avec zlib (responsable : Antoine).
+ * @brief Compression des blocs avec zlib (responsable : Mathias).
  */
 #ifndef COMPRESSION_H
 #define COMPRESSION_H

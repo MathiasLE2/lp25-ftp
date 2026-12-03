@@ -1,6 +1,6 @@
 /**
  * @file reseau.c
- * @brief Implémentation de network.h (à compléter par Mathias).
+ * @brief Implémentation de reseau.h (à compléter par Antoine).
  */
 #include "reseau/reseau.h"
 

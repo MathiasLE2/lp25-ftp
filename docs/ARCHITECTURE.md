@@ -55,13 +55,13 @@ lp25-ftp/
 ├── Makefile                  # make, make clean, make format
 ├── docs/                     # sujet, architecture
 └── src/
-    ├── commun/               # Mathias
+    ├── commun/               # Antoine
     │   ├── protocole.h       # types de messages, codes d'erreur, info_element
     │   └── protocole.c       # encodage / décodage en ordre réseau
-    ├── reseau/               # Mathias
+    ├── reseau/               # Antoine
     │   ├── reseau.h
     │   └── reseau.c          # sockets, envoyer_tout / recevoir_tout, envoi / réception de messages
-    ├── transfert/            # Antoine
+    ├── transfert/            # Mathias
     │   ├── transfert.h
     │   ├── transfert.c       # blocs, parcours récursif, statistiques de débit
     │   ├── compression.h
@@ -72,7 +72,7 @@ lp25-ftp/
     │   ├── serveur.c         # boucle accept, mono puis multi, aiguillage des requêtes
     │   ├── authentification.c # vérification du mot de passe
     │   └── fichiers.c        # list, delete, confinement dans la racine
-    └── client/               # Mathias (main, client) et Arthur (ui, animation)
+    └── client/               # Antoine (main, client) et Arthur (interface, animation)
         ├── client.h
         ├── main.c            # options du client, mode direct
         ├── client.c          # connexion, auth, upload, download, remove, list
@@ -144,9 +144,9 @@ Attribution proposée, à échanger librement selon les préférences de chacun 
 
 | Personne | Partie | Contenu |
 |---|---|---|
-| **Mathias** | Réseau + protocole + mode direct client | `commun/protocole.*`, `reseau/`, `Makefile`, `client/main.c` (getopt_long, saisie du mot de passe sans écho), `client/client.c` |
+| **Antoine** | Réseau + protocole + mode direct client | `commun/protocole.*`, `reseau/`, `Makefile`, `client/main.c` (getopt_long, saisie du mot de passe sans écho), `client/client.c` |
 | **Louis** | Serveur | `serveur/`, mono/multi avec `fork`, authentification, `fichiers.c` (lister, télécharger, recevoir, supprimer récursif, confinement dans la racine, droits) |
-| **Antoine** | Transfert + compression | `transfert.c` (blocs, parcours récursif des dossiers, recréation côté réception, stats de débit), `compression.c` (zlib) |
+| **Mathias** | Transfert + compression | `transfert.c` (blocs, parcours récursif des dossiers, recréation côté réception, stats de débit), `compression.c` (zlib) |
 | **Arthur** | Interface ncurses + animations | `interface.c` (deux panneaux source/serveur, navigation, sélection multiple, actions), `animation.c` (Mario, Sonic) |
 
 Chacun écrit aussi les commentaires doxygen et les tests de sa partie, et présente sa partie pendant ~2 min 30 à la soutenance.
@@ -159,9 +159,9 @@ Choix de l'équipe : on fait d'abord fonctionner **un seul client à la fois** (
 
 1. **Les quatre ensemble (1 séance)** : valider ce document et figer `protocole.h`. Chacun crée sa branche.
 2. **En parallèle, sans attendre les autres** :
-   - Mathias : `reseau/reseau.c` en premier (les autres en dépendent), puis `client/main.c` et `client.c`.
+   - Antoine : `reseau/reseau.c` en premier (les autres en dépendent), puis `client/main.c` et `client.c`.
    - Louis : boucle du serveur mono-connexion (`listen`, puis `accept` d'un client, traitement, retour à `accept`), authentification, `fichiers_resoudre_chemin` et `fichiers_lister`.
-   - Antoine : `compression.c` et `transfert_taille_totale`, testables seuls ; puis l'envoi d'un fichier en blocs, testé dans un fichier local.
+   - Mathias : `compression.c` et `transfert_taille_totale`, testables seuls ; puis l'envoi d'un fichier en blocs, testé dans un fichier local.
    - Arthur : menu ncurses sur le disque local et animations Mario et Sonic avec un faux débit.
 3. **Premier bout en bout** : authentification, LIST, envoi brut d'un fichier, téléchargement.
 4. **Compléter** : dossiers récursifs, suppression, compression, branchement de l'UI et des animations sur le vrai débit.

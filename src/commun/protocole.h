@@ -1,6 +1,6 @@
 /**
  * @file protocole.h
- * @brief Protocole applicatif commun au client et au serveur (responsable : Mathias).
+ * @brief Protocole applicatif commun au client et au serveur (responsable : Antoine).
  *
  * Chaque message = un en-tête de TAILLE_ENTETE octets puis longueur octets de
  * charge utile. Les structures ci-dessous sont la forme « en mémoire » ;
