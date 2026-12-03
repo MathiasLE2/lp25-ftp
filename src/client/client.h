@@ -9,42 +9,43 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "transfer/transfer.h"
+#include "transfert/transfert.h"
 
 typedef enum {
-    MODE_INTERACTIVE = 0,
-    MODE_UPLOAD,
-    MODE_COMPRESS,
-    MODE_DOWNLOAD,
-    MODE_REMOVE
-} client_mode;
+    MODE_INTERACTIF = 0,
+    MODE_ENVOI,
+    MODE_ENVOI_COMPRESSE,
+    MODE_TELECHARGEMENT,
+    MODE_SUPPRESSION
+} mode_client;
 
 /** Configuration issue de la ligne de commande. */
 typedef struct {
-    char *host;
+    char *hote;
     uint16_t port;
-    char *password;
+    char *mot_de_passe;
     char *source;
-    client_mode mode;
-    char **targets; /**< éléments distants pour -d / -r */
-    int target_count;
-} client_config;
+    mode_client mode;
+    char **cibles; /**< éléments distants pour -d / -r */
+    int nb_cibles;
+} config_client;
 
 /** Élément d'un listing distant. */
 typedef struct {
-    char *name;
-    bool is_dir;
-    uint64_t size;
+    char *nom;
+    bool est_dossier;
+    uint64_t taille;
     uint32_t mode;
-} remote_entry;
+} element_distant;
 
-int client_connect(const client_config *cfg);
-int client_upload(int fd, const char *path, bool compress, progress_cb cb, void *user_data);
-int client_download(int fd, const char *remote, const char *local_dir, progress_cb cb,
-                    void *user_data);
-int client_remove(int fd, const char *remote);
-int client_list(int fd, const char *remote, remote_entry **entries, size_t *count);
-void client_free_list(remote_entry *entries, size_t count);
-void client_disconnect(int fd);
+int client_connecter(const config_client *cfg);
+int client_envoyer(int fd, const char *chemin, bool compresser, rappel_progression rappel,
+                   void *donnees_utilisateur);
+int client_telecharger(int fd, const char *distant, const char *dossier_local,
+                       rappel_progression rappel, void *donnees_utilisateur);
+int client_supprimer(int fd, const char *distant);
+int client_lister(int fd, const char *distant, element_distant **elements, size_t *nombre);
+void client_liberer_liste(element_distant *elements, size_t nombre);
+void client_deconnecter(int fd);
 
 #endif

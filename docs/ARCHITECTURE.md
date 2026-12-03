@@ -4,12 +4,12 @@ Proposition de départ, rédigée à partir du README du dépôt `KodjoTossou/lp
 
 ## 1. Le sujet en bref
 
-Un **serveur** (`ftp_server`) et un **client** (`ftp_client`) en C, qui communiquent en TCP pour :
+Un **serveur** (`serveur_ftp`) et un **client** (`client_ftp`) en C, qui communiquent en TCP pour :
 
 | Action | Option client | Remarque |
 |---|---|---|
 | Envoi brut d'un fichier/dossier | `-u` | animation « Mario » |
-| Envoi compressé (zip/zlib, chunks binaires) | `-z` | animation « Sonic » |
+| Envoi compressé (zip/zlib, blocs binaires) | `-z` | animation « Sonic » |
 | Téléchargement d'un ou plusieurs éléments | `-d` | |
 | Suppression sur le serveur | `-r` | selon les droits |
 | Menu interactif ncurses | `-i` ou aucune action | navigation source + serveur |
@@ -23,30 +23,30 @@ Le README ne donne **aucune date de rendu ni de soutenance** : à vérifier sur 
 
 ## 2. Vue d'ensemble
 
-Un dossier par module du sujet, et chaque dossier a un seul responsable.
+Un dossier par module du sujet, et chaque dossier a un seul responsable. Les noms sont en français : `network` du sujet devient `reseau/`, `server` devient `serveur/`, `transfer` devient `transfert/`, et `client` reste `client/`. La correspondance complète anglais, français est dans [NOMS.md](NOMS.md).
 
 ```mermaid
 flowchart LR
-    subgraph Client["ftp_client"]
+    subgraph Client["client_ftp"]
         CM["client/main.c<br/>options getopt"] --> CC["client/client.c<br/>actions"]
-        UI["client/ui.c<br/>menu ncurses"] --> CC
+        UI["client/interface.c<br/>menu ncurses"] --> CC
         AN["client/animation.c<br/>Mario / Sonic"]
     end
-    subgraph Serveur["ftp_server"]
-        SM["server/main.c<br/>options getopt"] --> SS["server/server.c<br/>accept + requêtes"]
-        SS --> SA["server/auth.c"]
-        SS --> FS["server/fs_ops.c<br/>list, delete, chemins"]
+    subgraph Serveur["serveur_ftp"]
+        SM["serveur/main.c<br/>options getopt"] --> SS["serveur/serveur.c<br/>accept + requêtes"]
+        SS --> SA["serveur/authentification.c"]
+        SS --> FS["serveur/fichiers.c<br/>list, delete, chemins"]
     end
-    CC --> TR["transfer/<br/>chunks + compression"]
+    CC --> TR["transfert/<br/>blocs + compression"]
     SS --> TR
-    TR -. progress_cb .-> AN
-    CC --> NET["network/<br/>sockets + messages"]
+    TR -. rappel_progression .-> AN
+    CC --> NET["reseau/<br/>sockets + messages"]
     SS --> NET
     TR --> NET
-    NET --> PR["common/protocol<br/>format des messages"]
+    NET --> PR["commun/protocole<br/>format des messages"]
 ```
 
-Règle de dépendance : une flèche va toujours vers le bas. `network` ne connaît ni les fichiers ni l'écran, `transfer` ne connaît pas l'écran (il appelle juste un `progress_cb`), et ni `client` ni `server` ne s'appellent entre eux.
+Règle de dépendance : une flèche va toujours vers le bas. `reseau` ne connaît ni les fichiers ni l'écran, `transfert` ne connaît pas l'écran (il appelle juste un `rappel_progression`), et ni `client` ni `serveur` ne s'appellent entre eux.
 
 ## 3. Arborescence
 
@@ -55,48 +55,48 @@ lp25-ftp/
 ├── Makefile                  # make, make clean, make format
 ├── docs/                     # sujet, architecture
 └── src/
-    ├── common/               # Mathias
-    │   ├── protocol.h        # types de messages, codes d'erreur, entry_info
-    │   └── protocol.c        # encodage / décodage en ordre réseau
-    ├── network/              # Mathias
-    │   ├── network.h
-    │   └── network.c         # sockets, send_all / recv_all, envoi / réception de messages
-    ├── transfer/             # Antoine
-    │   ├── transfer.h
-    │   ├── transfer.c        # chunks, parcours récursif, statistiques de débit
-    │   ├── compress.h
-    │   └── compress.c        # zlib
-    ├── server/               # Louis
-    │   ├── server.h
+    ├── commun/               # Mathias
+    │   ├── protocole.h       # types de messages, codes d'erreur, info_element
+    │   └── protocole.c       # encodage / décodage en ordre réseau
+    ├── reseau/               # Mathias
+    │   ├── reseau.h
+    │   └── reseau.c          # sockets, envoyer_tout / recevoir_tout, envoi / réception de messages
+    ├── transfert/            # Antoine
+    │   ├── transfert.h
+    │   ├── transfert.c       # blocs, parcours récursif, statistiques de débit
+    │   ├── compression.h
+    │   └── compression.c     # zlib
+    ├── serveur/              # Louis
+    │   ├── serveur.h
     │   ├── main.c            # options du serveur
-    │   ├── server.c          # boucle accept, mono puis multi, aiguillage des requêtes
-    │   ├── auth.c            # vérification du mot de passe
-    │   └── fs_ops.c          # list, delete, confinement dans la racine
+    │   ├── serveur.c         # boucle accept, mono puis multi, aiguillage des requêtes
+    │   ├── authentification.c # vérification du mot de passe
+    │   └── fichiers.c        # list, delete, confinement dans la racine
     └── client/               # Mathias (main, client) et Arthur (ui, animation)
         ├── client.h
         ├── main.c            # options du client, mode direct
         ├── client.c          # connexion, auth, upload, download, remove, list
-        ├── ui.h
-        ├── ui.c              # menu ncurses
+        ├── interface.h
+        ├── interface.c       # menu ncurses
         └── animation.c       # Mario / Sonic
 ```
 
-Les includes s'écrivent avec le dossier : `#include "network/network.h"`. On voit ainsi tout de suite de quel module vient une fonction.
+Les includes s'écrivent avec le dossier : `#include "reseau/reseau.h"`. On voit ainsi tout de suite de quel module vient une fonction.
 
-**Nommage** : chaque fonction publique porte le préfixe de son module (`proto_`, `net_`, `transfer_`, `compress_`, `server_`, `fs_`, `client_`, `ui_`, `anim_`). Tout le reste est `static` dans son `.c`.
+**Nommage** : chaque fonction publique porte le préfixe de son module (`protocole_`, `reseau_`, `transfert_`, `compresser_`, `serveur_`, `fichiers_`, `client_`, `interface_`, `animation_`). Tout le reste est `static` dans son `.c`.
 
 ## 4. Protocole applicatif (le contrat entre les 4 parties)
 
-Chaque message = un en-tête de 8 octets + une charge utile. Les structures de `protocol.h` ne sont **jamais envoyées telles quelles** (le compilateur peut y ajouter du remplissage) : `protocol.c` écrit chaque champ un par un, en ordre réseau.
+Chaque message = un en-tête de 8 octets + une charge utile. Les structures de `protocole.h` ne sont **jamais envoyées telles quelles** (le compilateur peut y ajouter du remplissage) : `protocole.c` écrit chaque champ un par un, en ordre réseau.
 
 | Octets | Champ | Rôle |
 |---|---|---|
-| 0 | `type` | un des 12 `msg_type` |
-| 1 | `flags` | `FLAG_COMPRESSED`… |
+| 0 | `type` | un des 12 `type_message` |
+| 1 | `flags` | `DRAPEAU_COMPRESSE`… |
 | 2-3 | réservé | 0 |
 | 4-7 | `length` | taille de la charge utile |
 
-Les 12 types : `AUTH`, `OK`, `ERR`, `LIST`, `LIST_END`, `GET`, `DELETE`, `ENTRY`, `CHUNK`, `ENTRY_END`, `TRANSFER_END`, `BYE`.
+Les 12 types : `MSG_AUTH`, `MSG_OK`, `MSG_ERREUR`, `MSG_LISTER`, `MSG_FIN_LISTE`, `MSG_TELECHARGER`, `MSG_SUPPRIMER`, `MSG_ELEMENT`, `MSG_BLOC`, `MSG_FIN_ELEMENT`, `MSG_FIN_TRANSFERT`, `MSG_FIN_SESSION`.
 
 ### Envoi d'un fichier (`-u`, un seul client)
 
@@ -106,21 +106,21 @@ sequenceDiagram
     participant S as Serveur
     C->>S: MSG_AUTH "secret"
     S-->>C: MSG_OK
-    C->>S: MSG_ENTRY (fichier, "rapport.txt", taille, droits)
+    C->>S: MSG_ELEMENT (fichier, "rapport.txt", taille, droits)
     loop pour chaque bloc de 64 Kio
-        C->>S: MSG_CHUNK
+        C->>S: MSG_BLOC
     end
-    C->>S: MSG_ENTRY_END
-    C->>S: MSG_TRANSFER_END
-    S-->>C: MSG_OK (ou MSG_ERR + code)
-    C->>S: MSG_BYE
+    C->>S: MSG_FIN_ELEMENT
+    C->>S: MSG_FIN_TRANSFERT
+    S-->>C: MSG_OK (ou MSG_ERREUR + code)
+    C->>S: MSG_FIN_SESSION
 ```
 
-- **Dossier** : on répète `ENTRY / CHUNK… / ENTRY_END` pour chaque élément, avec des chemins relatifs ; un dossier n'a pas de chunks.
-- **Téléchargement** : `MSG_GET` puis le serveur renvoie la même séquence dans l'autre sens. Une seule fonction d'envoi et une seule de réception servent donc des deux côtés.
-- **Listing** : `MSG_LIST`, puis le serveur répond par N `MSG_ENTRY` et un `MSG_LIST_END`.
-- **Suppression** : `MSG_DELETE`, réponse `MSG_OK` ou `MSG_ERR`.
-- **Compression** : chaque chunk est compressé avec zlib, `FLAG_COMPRESSED` est levé et la charge utile commence par la taille décompressée (4 octets).
+- **Dossier** : on répète `ELEMENT / BLOC… / FIN_ELEMENT` pour chaque élément, avec des chemins relatifs ; un dossier n'a pas de blocs.
+- **Téléchargement** : `MSG_TELECHARGER` puis le serveur renvoie la même séquence dans l'autre sens. Une seule fonction d'envoi et une seule de réception servent donc des deux côtés.
+- **Listing** : `MSG_LISTER`, puis le serveur répond par N `MSG_ELEMENT` et un `MSG_FIN_LISTE`.
+- **Suppression** : `MSG_SUPPRIMER`, réponse `MSG_OK` ou `MSG_ERREUR`.
+- **Compression** : chaque bloc est compressé avec zlib, `DRAPEAU_COMPRESSE` est levé et la charge utile commence par la taille décompressée (4 octets).
 
 ## 5. Interfaces des modules
 
@@ -128,15 +128,15 @@ Les signatures complètes et commentées sont dans les `.h` de chaque dossier ; 
 
 | Module | Fonctions principales |
 |---|---|
-| `common/protocol` | `proto_encode_header`, `proto_decode_header`, `proto_encode_entry`, `proto_decode_entry` |
-| `network` | `net_listen`, `net_accept`, `net_connect`, `net_send_all`, `net_recv_all`, `net_send_msg`, `net_recv_msg`, `net_send_error` |
-| `transfer` | `transfer_total_size`, `transfer_send_path`, `transfer_recv_path`, type `progress_cb` et `transfer_stats` |
-| `transfer/compress` | `compress_chunk`, `decompress_chunk` |
-| `server` | `server_run`, `server_handle_client`, `server_check_password`, `fs_resolve_safe`, `fs_list`, `fs_delete_recursive` |
-| `client` | `client_connect`, `client_upload`, `client_download`, `client_remove`, `client_list`, `client_disconnect` |
-| `client/ui` | `ui_run`, `anim_progress` |
+| `commun/protocole` | `protocole_encoder_entete`, `protocole_decoder_entete`, `protocole_encoder_element`, `protocole_decoder_element` |
+| `reseau` | `reseau_ecouter`, `reseau_accepter`, `reseau_connecter`, `reseau_envoyer_tout`, `reseau_recevoir_tout`, `reseau_envoyer_message`, `reseau_recevoir_message`, `reseau_envoyer_erreur` |
+| `transfert` | `transfert_taille_totale`, `transfert_envoyer_chemin`, `transfert_recevoir_chemin`, type `rappel_progression` et `stats_transfert` |
+| `transfert/compression` | `compresser_bloc`, `decompresser_bloc` |
+| `serveur` | `serveur_lancer`, `serveur_traiter_client`, `serveur_verifier_mot_de_passe`, `fichiers_resoudre_chemin`, `fichiers_lister`, `fichiers_supprimer_recursif` |
+| `client` | `client_connecter`, `client_envoyer`, `client_telecharger`, `client_supprimer`, `client_lister`, `client_deconnecter` |
+| `client/interface` | `interface_lancer`, `animation_progression` |
 
-L'animation est un `progress_cb` : `transfer` l'appelle après chaque chunk avec le nombre d'octets faits, le total et le débit. Le nombre de colis dépend de la taille totale, la vitesse du personnage du débit mesuré. Mario porte les colis de A à B, Sonic fait des allers-retours.
+L'animation est un `rappel_progression` : `transfert` l'appelle après chaque bloc avec le nombre d'octets faits, le total et le débit. Le nombre de colis dépend de la taille totale, la vitesse du personnage du débit mesuré. Mario porte les colis de A à B, Sonic fait des allers-retours.
 
 ## 6. Répartition à 4
 
@@ -144,10 +144,10 @@ Attribution proposée, à échanger librement selon les préférences de chacun 
 
 | Personne | Partie | Contenu |
 |---|---|---|
-| **Mathias** | Réseau + protocole + mode direct client | `common/protocol.*`, `network/`, `Makefile`, `client/main.c` (getopt_long, saisie du mot de passe sans écho), `client.c` |
-| **Louis** | Serveur | `server/main.c`, mono/multi avec `fork`, authentification, `fs_ops.c` (list, get, put, delete récursif, confinement dans la racine, droits) |
-| **Antoine** | Transfert + compression | `transfer.c` (chunks, parcours récursif des dossiers, recréation côté réception, stats de débit), `compress.c` (zlib) |
-| **Arthur** | Interface ncurses + animations | `ui.c` (deux panneaux source/serveur, navigation, sélection multiple, actions), `animation.c` (Mario, Sonic) |
+| **Mathias** | Réseau + protocole + mode direct client | `commun/protocole.*`, `reseau/`, `Makefile`, `client/main.c` (getopt_long, saisie du mot de passe sans écho), `client/client.c` |
+| **Louis** | Serveur | `serveur/`, mono/multi avec `fork`, authentification, `fichiers.c` (lister, télécharger, recevoir, supprimer récursif, confinement dans la racine, droits) |
+| **Antoine** | Transfert + compression | `transfert.c` (blocs, parcours récursif des dossiers, recréation côté réception, stats de débit), `compression.c` (zlib) |
+| **Arthur** | Interface ncurses + animations | `interface.c` (deux panneaux source/serveur, navigation, sélection multiple, actions), `animation.c` (Mario, Sonic) |
 
 Chacun écrit aussi les commentaires doxygen et les tests de sa partie, et présente sa partie pendant ~2 min 30 à la soutenance.
 
@@ -157,18 +157,18 @@ Choix de l'équipe : on fait d'abord fonctionner **un seul client à la fois** (
 
 ### Phase 1 : un seul client
 
-1. **Les quatre ensemble (1 séance)** : valider ce document et figer `protocol.h`. Chacun crée sa branche.
+1. **Les quatre ensemble (1 séance)** : valider ce document et figer `protocole.h`. Chacun crée sa branche.
 2. **En parallèle, sans attendre les autres** :
-   - Mathias : `network.c` en premier (les autres en dépendent), puis `client/main.c` et `client.c`.
-   - Louis : boucle du serveur mono-connexion (`listen`, puis `accept` d'un client, traitement, retour à `accept`), authentification, `fs_resolve_safe` et `fs_list`.
-   - Antoine : `compress.c` et `transfer_total_size`, testables seuls ; puis l'envoi d'un fichier en chunks, testé dans un fichier local.
+   - Mathias : `reseau/reseau.c` en premier (les autres en dépendent), puis `client/main.c` et `client.c`.
+   - Louis : boucle du serveur mono-connexion (`listen`, puis `accept` d'un client, traitement, retour à `accept`), authentification, `fichiers_resoudre_chemin` et `fichiers_lister`.
+   - Antoine : `compression.c` et `transfert_taille_totale`, testables seuls ; puis l'envoi d'un fichier en blocs, testé dans un fichier local.
    - Arthur : menu ncurses sur le disque local et animations Mario et Sonic avec un faux débit.
 3. **Premier bout en bout** : authentification, LIST, envoi brut d'un fichier, téléchargement.
 4. **Compléter** : dossiers récursifs, suppression, compression, branchement de l'UI et des animations sur le vrai débit.
 
 ### Phase 2 : plusieurs clients
 
-5. **Mode `-m`** (Louis) : après `accept`, `fork()` ; le fils traite le client et se termine, le père retourne à `accept`. Ajouter un gestionnaire `SIGCHLD` avec `waitpid(-1, NULL, WNOHANG)` pour éviter les zombies. Comme `server_handle_client` est déjà isolée en phase 1, c'est une vingtaine de lignes.
+5. **Mode `-m`** (Louis) : après `accept`, `fork()` ; le fils traite le client et se termine, le père retourne à `accept`. Ajouter un gestionnaire `SIGCHLD` avec `waitpid(-1, NULL, WNOHANG)` pour éviter les zombies. Comme `serveur_traiter_client` est déjà isolée en phase 1, c'est une vingtaine de lignes.
 6. **Tests à plusieurs** : deux clients qui envoient en même temps, deux clients sur le même fichier.
 
 ### Fin de projet
