@@ -1,6 +1,6 @@
 /**
  * @file interface.c
- * @brief Menu interactif ncurses (à compléter par Arthur).
+ * @brief Menu interactif ncurses (à compléter par Mathias).
  */
 #include <ncurses.h>
 
