@@ -1,6 +1,6 @@
 /**
  * @file main.c
- * @brief Point d'entrée du serveur : options getopt_long (Louis).
+ * @brief Point d'entrée du serveur : options getopt_long (Poste 2).
  */
 #include <getopt.h>
 #include <stdio.h>
@@ -34,13 +34,13 @@ int main(int argc, char *argv[]) {
             afficher_aide(argv[0]);
             return EXIT_SUCCESS;
         case 'P':
-            cfg.port = (uint16_t)atoi(optarg); /* TODO : valider avec strtol */
+            cfg.port = (uint16_t)atoi(optarg); /* TODO [Poste 2] : valider avec strtol */
             break;
         case 'p':
             cfg.mot_de_passe = optarg;
             break;
         case 'r':
-            cfg.racine = optarg; /* TODO : realpath() */
+            cfg.racine = optarg; /* TODO [Poste 2] : realpath() */
             break;
         case 'm':
             cfg.multi = true;

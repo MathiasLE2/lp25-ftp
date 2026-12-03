@@ -1,6 +1,6 @@
 /**
  * @file transfert.h
- * @brief Envoi et réception de fichiers et dossiers par blocs (responsable : Mathias).
+ * @brief Envoi et réception de fichiers et dossiers par blocs (responsable : Arthur).
  */
 #ifndef TRANSFERT_H
 #define TRANSFERT_H
