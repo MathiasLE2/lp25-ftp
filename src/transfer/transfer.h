@@ -32,10 +32,4 @@ int transfer_send_path(int fd, const char *path, bool compress, progress_cb cb, 
 /** Reçoit une séquence envoyée par transfer_send_path et la recrée dans dest_dir. */
 int transfer_recv_path(int fd, const char *dest_dir, progress_cb cb, void *user_data);
 
-/** Compresse src (zlib). *dst est alloué. Retourne 0 ou -1. */
-int compress_chunk(const uint8_t *src, uint32_t src_len, uint8_t **dst, uint32_t *dst_len);
-
-/** Décompresse src dont la taille d'origine vaut raw_len. *dst est alloué. */
-int decompress_chunk(const uint8_t *src, uint32_t src_len, uint32_t raw_len, uint8_t **dst);
-
 #endif

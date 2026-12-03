@@ -1,11 +1,11 @@
 CC      ?= gcc
 CFLAGS  ?= -Wall -Wextra -std=c11 -g -D_DEFAULT_SOURCE -D_POSIX_C_SOURCE=200809L
-CFLAGS  += -Iinclude -MMD -MP
+CFLAGS  += -Isrc -MMD -MP
 LDLIBS_SERVER = -lz
 LDLIBS_CLIENT = -lz -lncurses
 
 BUILD   = build
-COMMON  = $(wildcard src/common/*.c)
+COMMON  = $(wildcard src/common/*.c src/network/*.c src/transfer/*.c)
 SERVER  = $(wildcard src/server/*.c)
 CLIENT  = $(wildcard src/client/*.c)
 
@@ -28,7 +28,7 @@ $(BUILD)/%.o: src/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 format:
-	clang-format -i include/*.h src/*/*.c
+	clang-format -i src/*/*.h src/*/*.c
 
 clean:
 	rm -rf $(BUILD) ftp_server ftp_client

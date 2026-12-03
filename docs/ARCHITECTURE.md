@@ -1,6 +1,6 @@
 # LP25 : serveur et client FTP en C (proposition d'architecture)
 
-Proposition de départ, rédigée à partir du README du dépôt `KodjoTossou/lp25-a26` (3 décembre 2026). Tout est à discuter en équipe, mais le point 3 (protocole) doit être figé **avant** que chacun code sa partie.
+Proposition de départ, rédigée à partir du README du dépôt `KodjoTossou/lp25-a26` (3 décembre 2026). Tout est à discuter en équipe, mais le point 4 (protocole) doit être figé **avant** que chacun code sa partie.
 
 ## 1. Le sujet en bref
 
@@ -21,164 +21,137 @@ Options serveur : `-h`, `-P` port, `-p` mot de passe, `-r` racine servie, `-m` m
 
 Le README ne donne **aucune date de rendu ni de soutenance** : à vérifier sur Moodle ou auprès de l'enseignant.
 
-## 2. Arborescence proposée
+## 2. Vue d'ensemble
 
-```
-lp25-a26/
-├── Makefile                 # make, make clean, cibles ftp_server et ftp_client
-├── include/
-│   ├── protocol.h           # types de messages, en-tête, codes d'erreur (COMMUN)
-│   ├── network.h
-│   ├── transfer.h
-│   ├── server.h
-│   └── client.h / ui.h
-├── src/
-│   ├── common/
-│   │   ├── network.c        # sockets, send_all/recv_all, envoi/réception de messages
-│   │   ├── transfer.c       # chunks, parcours de dossiers, progression
-│   │   ├── compress.c       # zlib deflate/inflate par chunk
-│   │   └── utils.c          # chemins, logs, erreurs
-│   ├── server/
-│   │   ├── main.c           # getopt_long serveur
-│   │   ├── server.c         # accept, mono/multi (fork), boucle de requêtes
-│   │   ├── auth.c
-│   │   └── fs_ops.c         # list, get, put, delete, confinement dans la racine
-│   └── client/
-│       ├── main.c           # getopt_long client, mode direct
-│       ├── client.c         # connexion, auth, appels haut niveau
-│       ├── ui.c             # menu ncurses, deux panneaux, sélection
-│       └── animation.c      # Mario / Sonic
-└── docs/                    # Doxyfile, notes
+Un dossier par module du sujet, et chaque dossier a un seul responsable.
+
+```mermaid
+flowchart LR
+    subgraph Client["ftp_client"]
+        CM["client/main.c<br/>options getopt"] --> CC["client/client.c<br/>actions"]
+        UI["client/ui.c<br/>menu ncurses"] --> CC
+        AN["client/animation.c<br/>Mario / Sonic"]
+    end
+    subgraph Serveur["ftp_server"]
+        SM["server/main.c<br/>options getopt"] --> SS["server/server.c<br/>accept + requêtes"]
+        SS --> SA["server/auth.c"]
+        SS --> FS["server/fs_ops.c<br/>list, delete, chemins"]
+    end
+    CC --> TR["transfer/<br/>chunks + compression"]
+    SS --> TR
+    TR -. progress_cb .-> AN
+    CC --> NET["network/<br/>sockets + messages"]
+    SS --> NET
+    TR --> NET
+    NET --> PR["common/protocol<br/>format des messages"]
 ```
 
-Les fichiers de `src/common/` sont compilés dans les deux exécutables.
+Règle de dépendance : une flèche va toujours vers le bas. `network` ne connaît ni les fichiers ni l'écran, `transfer` ne connaît pas l'écran (il appelle juste un `progress_cb`), et ni `client` ni `server` ne s'appellent entre eux.
 
-## 3. Protocole applicatif (le contrat entre les 4 parties)
+## 3. Arborescence
 
-Chaque message = un en-tête fixe + une charge utile, tous les entiers en **ordre réseau** (`htonl`/`ntohl`).
-
-```c
-/** En-tête commun à tous les messages (8 octets sur le fil). */
-typedef struct {
-    uint8_t type;       /**< msg_type */
-    uint8_t flags;      /**< FLAG_COMPRESSED, FLAG_LAST... */
-    uint16_t reserved;
-    uint32_t length;    /**< taille de la charge utile en octets */
-} msg_header;
-
-typedef enum {
-    MSG_AUTH = 1,      /* client -> serveur : mot de passe */
-    MSG_OK,            /* réponse générique positive */
-    MSG_ERR,           /* réponse négative : code d'erreur + texte */
-    MSG_LIST,          /* demande le contenu d'un dossier (chemin relatif) */
-    MSG_LIST_ENTRY,    /* une entrée : type, taille, droits, nom */
-    MSG_LIST_END,
-    MSG_PUT,           /* début d'envoi d'un élément : chemin, type, taille, mode */
-    MSG_GET,           /* demande de téléchargement d'un élément */
-    MSG_ENTRY,         /* annonce d'un fichier ou dossier dans un transfert */
-    MSG_CHUNK,         /* bloc de données (compressé si FLAG_COMPRESSED) */
-    MSG_ENTRY_END,     /* fin d'un fichier */
-    MSG_TRANSFER_END,  /* fin du transfert complet */
-    MSG_DELETE,        /* suppression d'un élément */
-    MSG_BYE
-} msg_type;
+```
+lp25-ftp/
+├── Makefile                  # make, make clean, make format
+├── docs/                     # sujet, architecture
+└── src/
+    ├── common/               # Mathias
+    │   ├── protocol.h        # types de messages, codes d'erreur, entry_info
+    │   └── protocol.c        # encodage / décodage en ordre réseau
+    ├── network/              # Mathias
+    │   ├── network.h
+    │   └── network.c         # sockets, send_all / recv_all, envoi / réception de messages
+    ├── transfer/             # Antoine
+    │   ├── transfer.h
+    │   ├── transfer.c        # chunks, parcours récursif, statistiques de débit
+    │   ├── compress.h
+    │   └── compress.c        # zlib
+    ├── server/               # Louis
+    │   ├── server.h
+    │   ├── main.c            # options du serveur
+    │   ├── server.c          # boucle accept, mono puis multi, aiguillage des requêtes
+    │   ├── auth.c            # vérification du mot de passe
+    │   └── fs_ops.c          # list, delete, confinement dans la racine
+    └── client/               # Mathias (main, client) et Arthur (ui, animation)
+        ├── client.h
+        ├── main.c            # options du client, mode direct
+        ├── client.c          # connexion, auth, upload, download, remove, list
+        ├── ui.h
+        ├── ui.c              # menu ncurses
+        └── animation.c       # Mario / Sonic
 ```
 
-Déroulé type :
-1. Connexion TCP, puis `MSG_AUTH` → `MSG_OK` ou `MSG_ERR` (et fermeture).
-2. **Envoi** (`-u`/`-z`) : `MSG_PUT` puis, pour chaque élément de l'arborescence, `MSG_ENTRY` (dossier ou fichier, chemin relatif) suivi de N `MSG_CHUNK` et `MSG_ENTRY_END`, puis `MSG_TRANSFER_END`. Le serveur répond `MSG_OK` / `MSG_ERR`.
-3. **Téléchargement** : `MSG_GET` → le serveur renvoie la même séquence `ENTRY / CHUNK / ENTRY_END / TRANSFER_END`. Une seule fonction d'envoi et une seule de réception servent donc dans les deux sens.
-4. **Compression** : chaque chunk est compressé avec zlib (`compress2`/`uncompress`), `FLAG_COMPRESSED` levé, et la charge utile commence par la taille décompressée (`uint32_t`).
+Les includes s'écrivent avec le dossier : `#include "network/network.h"`. On voit ainsi tout de suite de quel module vient une fonction.
 
-Taille de chunk conseillée : 64 Kio.
+**Nommage** : chaque fonction publique porte le préfixe de son module (`proto_`, `net_`, `transfer_`, `compress_`, `server_`, `fs_`, `client_`, `ui_`, `anim_`). Tout le reste est `static` dans son `.c`.
 
-## 4. Interfaces des modules
+## 4. Protocole applicatif (le contrat entre les 4 parties)
 
-### network (commun)
-```c
-int net_listen(uint16_t port, int backlog);
-int net_accept(int listen_fd);
-int net_connect(const char *host, uint16_t port);       /* getaddrinfo : IP ou DNS */
-int net_send_all(int fd, const void *buf, size_t len);  /* gère les écritures partielles */
-int net_recv_all(int fd, void *buf, size_t len);
-int net_send_msg(int fd, uint8_t type, uint8_t flags, const void *payload, uint32_t len);
-int net_recv_msg(int fd, msg_header *hdr, void **payload); /* payload alloué, à libérer */
+Chaque message = un en-tête de 8 octets + une charge utile. Les structures de `protocol.h` ne sont **jamais envoyées telles quelles** (le compilateur peut y ajouter du remplissage) : `protocol.c` écrit chaque champ un par un, en ordre réseau.
+
+| Octets | Champ | Rôle |
+|---|---|---|
+| 0 | `type` | un des 12 `msg_type` |
+| 1 | `flags` | `FLAG_COMPRESSED`… |
+| 2-3 | réservé | 0 |
+| 4-7 | `length` | taille de la charge utile |
+
+Les 12 types : `AUTH`, `OK`, `ERR`, `LIST`, `LIST_END`, `GET`, `DELETE`, `ENTRY`, `CHUNK`, `ENTRY_END`, `TRANSFER_END`, `BYE`.
+
+### Envoi d'un fichier (`-u`, un seul client)
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant S as Serveur
+    C->>S: MSG_AUTH "secret"
+    S-->>C: MSG_OK
+    C->>S: MSG_ENTRY (fichier, "rapport.txt", taille, droits)
+    loop pour chaque bloc de 64 Kio
+        C->>S: MSG_CHUNK
+    end
+    C->>S: MSG_ENTRY_END
+    C->>S: MSG_TRANSFER_END
+    S-->>C: MSG_OK (ou MSG_ERR + code)
+    C->>S: MSG_BYE
 ```
 
-### transfer (commun)
-```c
-typedef struct {
-    uint64_t bytes_done;
-    uint64_t bytes_total;
-    double elapsed_s;
-    double rate_bps;      /* débit mesuré, utilisé par l'animation */
-} transfer_stats;
+- **Dossier** : on répète `ENTRY / CHUNK… / ENTRY_END` pour chaque élément, avec des chemins relatifs ; un dossier n'a pas de chunks.
+- **Téléchargement** : `MSG_GET` puis le serveur renvoie la même séquence dans l'autre sens. Une seule fonction d'envoi et une seule de réception servent donc des deux côtés.
+- **Listing** : `MSG_LIST`, puis le serveur répond par N `MSG_ENTRY` et un `MSG_LIST_END`.
+- **Suppression** : `MSG_DELETE`, réponse `MSG_OK` ou `MSG_ERR`.
+- **Compression** : chaque chunk est compressé avec zlib, `FLAG_COMPRESSED` est levé et la charge utile commence par la taille décompressée (4 octets).
 
-typedef void (*progress_cb)(const transfer_stats *stats, void *user_data);
+## 5. Interfaces des modules
 
-int transfer_send_path(int fd, const char *path, bool compress, progress_cb cb, void *user_data);
-int transfer_recv_path(int fd, const char *dest_dir, progress_cb cb, void *user_data);
-uint64_t transfer_total_size(const char *path);  /* taille totale récursive, pour la barre */
-```
+Les signatures complètes et commentées sont dans les `.h` de chaque dossier ; ce sont elles qui font foi. Résumé :
 
-### server
-```c
-typedef struct {
-    uint16_t port;
-    char *password;
-    char *root;      /* résolu avec realpath() */
-    bool multi;
-} server_config;
+| Module | Fonctions principales |
+|---|---|
+| `common/protocol` | `proto_encode_header`, `proto_decode_header`, `proto_encode_entry`, `proto_decode_entry` |
+| `network` | `net_listen`, `net_accept`, `net_connect`, `net_send_all`, `net_recv_all`, `net_send_msg`, `net_recv_msg`, `net_send_error` |
+| `transfer` | `transfer_total_size`, `transfer_send_path`, `transfer_recv_path`, type `progress_cb` et `transfer_stats` |
+| `transfer/compress` | `compress_chunk`, `decompress_chunk` |
+| `server` | `server_run`, `server_handle_client`, `server_check_password`, `fs_resolve_safe`, `fs_list`, `fs_delete_recursive` |
+| `client` | `client_connect`, `client_upload`, `client_download`, `client_remove`, `client_list`, `client_disconnect` |
+| `client/ui` | `ui_run`, `anim_progress` |
 
-int server_run(const server_config *cfg);
-int fs_resolve_safe(const char *root, const char *rel, char *out, size_t out_size); /* refuse ../ */
-int fs_list(int fd, const char *abs_path);
-int fs_delete_recursive(const char *abs_path);
-```
-Mode multi : un `fork()` par client (pas d'état partagé, plus simple que les threads), avec `SIGCHLD` pour récupérer les fils. Mode mono : on traite le client avant d'appeler `accept` à nouveau.
+L'animation est un `progress_cb` : `transfer` l'appelle après chaque chunk avec le nombre d'octets faits, le total et le débit. Le nombre de colis dépend de la taille totale, la vitesse du personnage du débit mesuré. Mario porte les colis de A à B, Sonic fait des allers-retours.
 
-### client
-```c
-typedef enum { MODE_INTERACTIVE, MODE_UPLOAD, MODE_COMPRESS, MODE_DOWNLOAD, MODE_REMOVE } client_mode;
-
-typedef struct {
-    char *host;
-    uint16_t port;
-    char *password;
-    char *source;
-    client_mode mode;
-    char **targets;      /* éléments distants pour -d / -r */
-    int target_count;
-} client_config;
-
-int client_connect(const client_config *cfg);   /* connexion + auth, retourne le fd */
-int client_upload(int fd, const char *path, bool compress, progress_cb cb, void *ud);
-int client_download(int fd, const char *remote, const char *local_dir, progress_cb cb, void *ud);
-int client_remove(int fd, const char *remote);
-int client_list(int fd, const char *remote, remote_entry **entries, size_t *count);
-int ui_run(int fd, const client_config *cfg);   /* menu ncurses */
-```
-
-### animation
-```c
-void anim_progress(const transfer_stats *stats, void *user_data); /* branché comme progress_cb */
-```
-Le nombre de colis = taille totale / taille d'un colis (ex. un colis par chunk, plafonné à ce qui tient à l'écran), et la vitesse du personnage = débit mesuré ramené à la largeur de l'écran. Mario porte les colis de A à B, Sonic fait des allers-retours.
-
-## 5. Répartition à 4
+## 6. Répartition à 4
 
 Attribution proposée, à échanger librement selon les préférences de chacun (les quatre parts sont de taille comparable).
 
 | Personne | Partie | Contenu |
 |---|---|---|
-| **Mathias** | Réseau + protocole + mode direct client | `protocol.h`, `network.c`, `Makefile`, `client/main.c` (getopt_long, saisie du mot de passe sans écho), `client.c` |
+| **Mathias** | Réseau + protocole + mode direct client | `common/protocol.*`, `network/`, `Makefile`, `client/main.c` (getopt_long, saisie du mot de passe sans écho), `client.c` |
 | **Louis** | Serveur | `server/main.c`, mono/multi avec `fork`, authentification, `fs_ops.c` (list, get, put, delete récursif, confinement dans la racine, droits) |
 | **Antoine** | Transfert + compression | `transfer.c` (chunks, parcours récursif des dossiers, recréation côté réception, stats de débit), `compress.c` (zlib) |
 | **Arthur** | Interface ncurses + animations | `ui.c` (deux panneaux source/serveur, navigation, sélection multiple, actions), `animation.c` (Mario, Sonic) |
 
 Chacun écrit aussi les commentaires doxygen et les tests de sa partie, et présente sa partie pendant ~2 min 30 à la soutenance.
 
-## 6. Ordre de réalisation
+## 7. Ordre de réalisation
 
 Choix de l'équipe : on fait d'abord fonctionner **un seul client à la fois** (mode par défaut du sujet), puis on ajoute le mode `-m` plusieurs clients.
 
@@ -203,13 +176,13 @@ Choix de l'équipe : on fait d'abord fonctionner **un seul client à la fois** (
 7. **Robustesse** : cas d'erreur (pointeurs NULL, connexion coupée, chemin inexistant, droits refusés, `../`), `valgrind` sur client et serveur, relecture croisée des conventions.
 8. **Soutenance** : contexte, choix techniques (protocole, fork vs threads, zlib), difficultés, RETEX, conclusion.
 
-## 7. Points à faire confirmer par l'enseignant
+## 8. Points à faire confirmer par l'enseignant
 
 - Date de rendu et de soutenance.
 - zlib (`-lz`) est-il accepté comme algorithme « de type zip » ?
 - Que veut dire « le contenu qui lui appartient » et « les droits » avec un seul mot de passe : simples droits Unix (`access()`) ou notion de propriétaire par utilisateur ?
 
-## 8. Règles d'équipe conseillées
+## 9. Règles d'équipe conseillées
 
 - Une branche par fonctionnalité, fusion par pull request relue par un autre membre.
 - Chacun commite avec son propre compte (l'historique est noté).

@@ -6,9 +6,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "client.h"
-#include "protocol.h"
-#include "ui.h"
+#include "client/client.h"
+#include "common/protocol.h"
+#include "client/ui.h"
 
 static void print_usage(const char *prog) {
     printf("Usage : %s -s SERVEUR [-P PORT] [-p MOT_DE_PASSE] [-f SOURCE] "

@@ -4,7 +4,7 @@
  */
 #include <zlib.h>
 
-#include "transfer.h"
+#include "transfer/compress.h"
 
 int compress_chunk(const uint8_t *src, uint32_t src_len, uint8_t **dst, uint32_t *dst_len) {
     (void)src;

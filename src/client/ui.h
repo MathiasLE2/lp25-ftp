@@ -5,8 +5,8 @@
 #ifndef UI_H
 #define UI_H
 
-#include "client.h"
-#include "transfer.h"
+#include "client/client.h"
+#include "transfer/transfer.h"
 
 /** Lance le menu interactif (deux panneaux : local / serveur). */
 int ui_run(int fd, const client_config *cfg);

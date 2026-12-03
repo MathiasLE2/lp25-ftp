@@ -2,7 +2,7 @@
  * @file network.c
  * @brief Implémentation de network.h (à compléter par Mathias).
  */
-#include "network.h"
+#include "network/network.h"
 
 int net_listen(uint16_t port, int backlog) {
     (void)port;

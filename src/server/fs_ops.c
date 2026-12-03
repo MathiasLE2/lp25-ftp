@@ -2,7 +2,7 @@
  * @file fs_ops.c
  * @brief Opérations sur le système de fichiers du serveur (à compléter par Louis).
  */
-#include "server.h"
+#include "server/server.h"
 
 int fs_resolve_safe(const char *root, const char *rel, char *out, size_t out_size) {
     (void)root;

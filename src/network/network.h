@@ -8,7 +8,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "protocol.h"
+#include "common/protocol.h"
 
 /** Ouvre une socket d'écoute sur port. Retourne le fd ou -1. */
 int net_listen(uint16_t port, int backlog);

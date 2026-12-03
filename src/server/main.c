@@ -6,8 +6,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "protocol.h"
-#include "server.h"
+#include "common/protocol.h"
+#include "server/server.h"
 
 static void print_usage(const char *prog) {
     printf("Usage : %s -p MOT_DE_PASSE -r RACINE [-P PORT] [-m]\n"
