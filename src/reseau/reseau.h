@@ -1,6 +1,6 @@
 /**
  * @file reseau.h
- * @brief Communication TCP entre client et serveur (responsable : Mathias).
+ * @brief Communication TCP entre client et serveur (responsable : Antoine).
  */
 #ifndef RESEAU_H
 #define RESEAU_H
