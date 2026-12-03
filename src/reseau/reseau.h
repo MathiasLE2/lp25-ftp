@@ -1,6 +1,6 @@
 /**
  * @file reseau.h
- * @brief Communication TCP entre client et serveur (responsable : à attribuer, Louis ou Antoine).
+ * @brief Communication TCP entre client et serveur (responsable : Poste 1).
  */
 #ifndef RESEAU_H
 #define RESEAU_H
