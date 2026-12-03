@@ -1,6 +1,6 @@
 build/
-ftp_server
-ftp_client
+serveur_ftp
+client_ftp
 *.o
 *.d
 docs/html/

@@ -2,12 +2,12 @@
  * @file animation.c
  * @brief Animations Mario (brut) et Sonic (compressé) (à compléter par Arthur).
  */
-#include "ui.h"
+#include "client/interface.h"
 
-void anim_progress(const transfer_stats *stats, void *user_data) {
-    (void)user_data;
+void animation_progression(const stats_transfert *stats, void *donnees_utilisateur) {
+    (void)donnees_utilisateur;
     if (stats == NULL) {
         return;
     }
-    /* TODO : vitesse du personnage et nombre de colis selon stats->rate_bps */
+    /* TODO : vitesse du personnage et nombre de colis selon stats->debit_octets_s */
 }

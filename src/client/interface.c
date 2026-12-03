@@ -1,12 +1,12 @@
 /**
- * @file ui.c
+ * @file interface.c
  * @brief Menu interactif ncurses (à compléter par Arthur).
  */
 #include <ncurses.h>
 
-#include "ui.h"
+#include "client/interface.h"
 
-int ui_run(int fd, const client_config *cfg) {
+int interface_lancer(int fd, const config_client *cfg) {
     (void)fd;
     (void)cfg;
     initscr();
