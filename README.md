@@ -23,4 +23,4 @@ make clean
 
 - Une branche par fonctionnalité, fusion par pull request relue par un autre membre.
 - Chacun commite avec son propre compte.
-- `make format` applique les conventions du sujet (clang-format).
+- `make format` applique les conventions du sujet (clang-format), **sauf une** : le sujet veut les opérateurs collés dans l'en-tête des boucles `for` (`for (int i=0; i<n; ++i)`), ce que clang-format ne sait pas faire. Vérifiez les `for` à la main après un `make format`.

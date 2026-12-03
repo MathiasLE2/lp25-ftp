@@ -50,7 +50,7 @@ void client_free_list(remote_entry *entries, size_t count) {
     if (entries == NULL) {
         return;
     }
-    for (size_t i = 0; i < count; ++i) {
+    for (size_t i=0; i<count; ++i) {
         free(entries[i].name);
     }
     free(entries);

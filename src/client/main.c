@@ -97,12 +97,12 @@ int main(int argc, char *argv[]) {
         ret = client_upload(fd, cfg.source, cfg.mode == MODE_COMPRESS, anim_progress, NULL);
         break;
     case MODE_DOWNLOAD:
-        for (int i = 0; i < cfg.target_count && ret == 0; ++i) {
+        for (int i=0; i<cfg.target_count && ret==0; ++i) {
             ret = client_download(fd, cfg.targets[i], cfg.source, anim_progress, NULL);
         }
         break;
     case MODE_REMOVE:
-        for (int i = 0; i < cfg.target_count && ret == 0; ++i) {
+        for (int i=0; i<cfg.target_count && ret==0; ++i) {
             ret = client_remove(fd, cfg.targets[i]);
         }
         break;
