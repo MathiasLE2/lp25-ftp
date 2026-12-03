@@ -146,8 +146,8 @@ Attribution proposée, à échanger librement selon les préférences de chacun 
 |---|---|---|
 | **Antoine** | Réseau + protocole + mode direct client | `commun/protocole.*`, `reseau/`, `Makefile`, `client/main.c` (getopt_long, saisie du mot de passe sans écho), `client/client.c` |
 | **Louis** | Serveur | `serveur/`, mono/multi avec `fork`, authentification, `fichiers.c` (lister, télécharger, recevoir, supprimer récursif, confinement dans la racine, droits) |
-| **Mathias** | Transfert + compression | `transfert.c` (blocs, parcours récursif des dossiers, recréation côté réception, stats de débit), `compression.c` (zlib) |
-| **Arthur** | Interface ncurses + animations | `interface.c` (deux panneaux source/serveur, navigation, sélection multiple, actions), `animation.c` (Mario, Sonic) |
+| **Arthur** | Transfert + compression | `transfert.c` (blocs, parcours récursif des dossiers, recréation côté réception, stats de débit), `compression.c` (zlib) |
+| **Mathias** | Interface ncurses + animations | `interface.c` (deux panneaux source/serveur, navigation, sélection multiple, actions), `animation.c` (Mario, Sonic) |
 
 Chacun écrit aussi les commentaires doxygen et les tests de sa partie, et présente sa partie pendant ~2 min 30 à la soutenance.
 
