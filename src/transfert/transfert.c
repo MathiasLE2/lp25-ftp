@@ -1,6 +1,6 @@
 /**
  * @file transfert.c
- * @brief Implémentation de transfert.h (à compléter par Mathias).
+ * @brief Implémentation de transfert.h (à compléter par Arthur).
  */
 #include "transfert/transfert.h"
 

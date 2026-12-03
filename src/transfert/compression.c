@@ -1,6 +1,6 @@
 /**
  * @file compression.c
- * @brief Compression des blocs avec zlib (à compléter par Mathias).
+ * @brief Compression des blocs avec zlib (à compléter par Arthur).
  */
 #include <zlib.h>
 

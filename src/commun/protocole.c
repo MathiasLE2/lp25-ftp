@@ -1,6 +1,6 @@
 /**
  * @file protocole.c
- * @brief Sérialisation des en-têtes et des entrées (à compléter par Antoine).
+ * @brief Sérialisation des en-têtes et des entrées (à compléter : à attribuer, Louis ou Antoine).
  *
  * Astuce : écrire des petits fonctions ecrire_u32 / lire_u32 / ecrire_u64 / lire_u64
  * qui découpent l'entier octet par octet, ce qui évite tout problème
