@@ -1,7 +1,7 @@
 # Qui fait quoi
 
 Chaque `TODO` du code indique son responsable entre crochets, par exemple `TODO [Arthur]`.
-Pour voir ses tâches : `grep -rn "TODO \[Mathias\]" src`.
+Pour voir ses tâches : `grep -rn "TODO \[Mathias\]" src`. Le réseau est le **Poste 1** et le serveur le **Poste 2**, en attendant que Louis et Antoine choisissent.
 Cochez les cases au fur et à mesure (`- [x]`).
 
 ## Mathias : le client (`src/client/`)
@@ -20,7 +20,7 @@ Cochez les cases au fur et à mesure (`- [x]`).
 - [ ] `transfert.c` : `transfert_envoyer_chemin` (un fichier, puis les dossiers récursifs, option compression)
 - [ ] `transfert.c` : `transfert_recevoir_chemin` (recréer fichiers et dossiers, appeler le `rappel_progression`)
 
-## Réseau et protocole, à attribuer : Louis ou Antoine (`src/reseau/`, `src/commun/`)
+## Poste 1 : réseau et protocole (`src/reseau/`, `src/commun/`), Louis ou Antoine
 
 À faire **en premier**, les autres parties en dépendent.
 
@@ -30,7 +30,7 @@ Cochez les cases au fur et à mesure (`- [x]`).
 - [ ] `reseau.c` : `reseau_ecouter`, `reseau_accepter`, `reseau_connecter` (IP ou nom DNS)
 - [ ] `Makefile` : le garder à jour
 
-## Serveur, à attribuer : Louis ou Antoine (`src/serveur/`)
+## Poste 2 : serveur (`src/serveur/`), Louis ou Antoine
 
 - [ ] `main.c` : valider le port, résoudre la racine avec `realpath()`
 - [ ] `authentification.c` : `serveur_verifier_mot_de_passe`

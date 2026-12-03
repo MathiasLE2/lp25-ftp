@@ -55,10 +55,10 @@ lp25-ftp/
 ├── Makefile                  # make, make clean, make format
 ├── docs/                     # sujet, architecture
 └── src/
-    ├── commun/               # réseau : à attribuer
+    ├── commun/               # Poste 1
     │   ├── protocole.h       # types de messages, codes d'erreur, info_element
     │   └── protocole.c       # encodage / décodage en ordre réseau
-    ├── reseau/               # réseau : à attribuer
+    ├── reseau/               # Poste 1
     │   ├── reseau.h
     │   └── reseau.c          # sockets, envoyer_tout / recevoir_tout, envoi / réception de messages
     ├── transfert/            # Arthur
@@ -66,7 +66,7 @@ lp25-ftp/
     │   ├── transfert.c       # blocs, parcours récursif, statistiques de débit
     │   ├── compression.h
     │   └── compression.c     # zlib
-    ├── serveur/              # serveur : à attribuer
+    ├── serveur/              # Poste 2
     │   ├── serveur.h
     │   ├── main.c            # options du serveur
     │   ├── serveur.c         # boucle accept, mono puis multi, aiguillage des requêtes
@@ -140,14 +140,14 @@ L'animation est un `rappel_progression` : `transfert` l'appelle après chaque bl
 
 ## 6. Répartition à 4
 
-Répartition au 3 décembre : Mathias et Arthur ont choisi leur partie. Louis et Antoine doivent encore se répartir les parties « réseau » et « serveur ».
+Répartition au 3 décembre : Mathias et Arthur ont choisi leur partie. Louis et Antoine doivent encore choisir entre « Poste 1 » (réseau et protocole) et « Poste 2 » (serveur).
 
 | Personne | Partie | Contenu |
 |---|---|---|
 | **Mathias** | Client : options, saisie, menu ncurses, animations | `client/main.c` (getopt_long, saisie du mot de passe sans écho et du chemin source), `client/client.c` (connexion, actions), `client/interface.c` (deux panneaux source/serveur, navigation, sélection multiple, actions), `client/animation.c` (Mario, Sonic) |
-| **À attribuer (Louis ou Antoine)** | Serveur | `serveur/`, mono/multi avec `fork`, authentification, `fichiers.c` (lister, télécharger, recevoir, supprimer récursif, confinement dans la racine, droits) |
+| **Poste 2** (Louis ou Antoine) | Serveur | `serveur/`, mono/multi avec `fork`, authentification, `fichiers.c` (lister, télécharger, recevoir, supprimer récursif, confinement dans la racine, droits) |
 | **Arthur** | Transfert + compression | `transfert.c` (blocs, parcours récursif des dossiers, recréation côté réception, stats de débit), `compression.c` (zlib) |
-| **À attribuer (Louis ou Antoine)** | Réseau + protocole | `commun/protocole.*` (encodage des messages), `reseau/` (sockets, envoi et réception de messages), `Makefile` |
+| **Poste 1** (Louis ou Antoine) | Réseau + protocole | `commun/protocole.*` (encodage des messages), `reseau/` (sockets, envoi et réception de messages), `Makefile` |
 
 Chacun écrit aussi les commentaires doxygen et les tests de sa partie, et présente sa partie pendant ~2 min 30 à la soutenance.
 
@@ -159,8 +159,8 @@ Choix de l'équipe : on fait d'abord fonctionner **un seul client à la fois** (
 
 1. **Les quatre ensemble (1 séance)** : valider ce document et figer `protocole.h`. Chacun crée sa branche.
 2. **En parallèle, sans attendre les autres** :
-   - Réseau (Louis ou Antoine) : `reseau/reseau.c` et `commun/protocole.c` en premier, car les autres en dépendent.
-   - Serveur (Louis ou Antoine) : boucle du serveur mono-connexion (`listen`, puis `accept` d'un client, traitement, retour à `accept`), authentification, `fichiers_resoudre_chemin` et `fichiers_lister`.
+   - Poste 1, réseau : `reseau/reseau.c` et `commun/protocole.c` en premier, car les autres en dépendent.
+   - Poste 2, serveur : boucle du serveur mono-connexion (`listen`, puis `accept` d'un client, traitement, retour à `accept`), authentification, `fichiers_resoudre_chemin` et `fichiers_lister`.
    - Arthur : `compression.c` et `transfert_taille_totale`, testables seuls ; puis l'envoi d'un fichier en blocs, testé dans un fichier local.
    - Mathias : options du client (`client/main.c`), menu ncurses sur le disque local et animations Mario et Sonic avec un faux débit.
 3. **Premier bout en bout** : authentification, LIST, envoi brut d'un fichier, téléchargement.
@@ -168,7 +168,7 @@ Choix de l'équipe : on fait d'abord fonctionner **un seul client à la fois** (
 
 ### Phase 2 : plusieurs clients
 
-5. **Mode `-m`** (serveur) : après `accept`, `fork()` ; le fils traite le client et se termine, le père retourne à `accept`. Ajouter un gestionnaire `SIGCHLD` avec `waitpid(-1, NULL, WNOHANG)` pour éviter les zombies. Comme `serveur_traiter_client` est déjà isolée en phase 1, c'est une vingtaine de lignes.
+5. **Mode `-m`** (Poste 2) : après `accept`, `fork()` ; le fils traite le client et se termine, le père retourne à `accept`. Ajouter un gestionnaire `SIGCHLD` avec `waitpid(-1, NULL, WNOHANG)` pour éviter les zombies. Comme `serveur_traiter_client` est déjà isolée en phase 1, c'est une vingtaine de lignes.
 6. **Tests à plusieurs** : deux clients qui envoient en même temps, deux clients sur le même fichier.
 
 ### Fin de projet
