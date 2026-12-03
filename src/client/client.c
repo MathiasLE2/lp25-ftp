@@ -1,64 +1,65 @@
 /**
  * @file client.c
- * @brief Actions de haut niveau du client (à compléter par Mathias).
+ * @brief Actions de haut niveau du client (à compléter par Antoine).
  */
 #include <stdlib.h>
 #include <unistd.h>
 
-#include "client.h"
-#include "network.h"
+#include "client/client.h"
+#include "reseau/reseau.h"
 
-int client_connect(const client_config *cfg) {
+int client_connecter(const config_client *cfg) {
     (void)cfg;
-    return -1; /* TODO : net_connect puis MSG_AUTH */
+    return -1; /* TODO : reseau_connecter puis MSG_AUTH */
 }
 
-int client_upload(int fd, const char *path, bool compress, progress_cb cb, void *user_data) {
+int client_envoyer(int fd, const char *chemin, bool compresser, rappel_progression rappel,
+                   void *donnees_utilisateur) {
     (void)fd;
-    (void)path;
-    (void)compress;
-    (void)cb;
-    (void)user_data;
-    return -1; /* TODO : MSG_PUT puis transfer_send_path */
+    (void)chemin;
+    (void)compresser;
+    (void)rappel;
+    (void)donnees_utilisateur;
+    return -1; /* TODO : MSG_ELEMENT... via transfert_envoyer_chemin */
 }
 
-int client_download(int fd, const char *remote, const char *local_dir, progress_cb cb,
-                    void *user_data) {
+int client_telecharger(int fd, const char *distant, const char *dossier_local,
+                       rappel_progression rappel, void *donnees_utilisateur) {
     (void)fd;
-    (void)remote;
-    (void)local_dir;
-    (void)cb;
-    (void)user_data;
-    return -1; /* TODO : MSG_GET puis transfer_recv_path */
+    (void)distant;
+    (void)dossier_local;
+    (void)rappel;
+    (void)donnees_utilisateur;
+    return -1; /* TODO : MSG_TELECHARGER puis transfert_recevoir_chemin */
 }
 
-int client_remove(int fd, const char *remote) {
+int client_supprimer(int fd, const char *distant) {
     (void)fd;
-    (void)remote;
-    return -1; /* TODO : MSG_DELETE */
+    (void)distant;
+    return -1; /* TODO : MSG_SUPPRIMER */
 }
 
-int client_list(int fd, const char *remote, remote_entry **entries, size_t *count) {
+int client_lister(int fd, const char *distant, element_distant **elements, size_t *nombre) {
     (void)fd;
-    (void)remote;
-    (void)entries;
-    (void)count;
-    return -1; /* TODO : MSG_LIST */
+    (void)distant;
+    (void)elements;
+    (void)nombre;
+    return -1; /* TODO : MSG_LISTER */
 }
 
-void client_free_list(remote_entry *entries, size_t count) {
-    if (entries == NULL) {
+void client_liberer_liste(element_distant *elements, size_t nombre) {
+    if (elements == NULL) {
         return;
     }
-    for (size_t i=0; i<count; ++i) {
-        free(entries[i].name);
+    for (size_t i=0; i<nombre; ++i) {
+        free(elements[i].nom);
     }
-    free(entries);
+    free(elements);
 }
 
-void client_disconnect(int fd) {
+void client_deconnecter(int fd) {
     if (fd >= 0) {
-        net_send_msg(fd, MSG_BYE, 0, NULL, 0);
+        reseau_envoyer_message(fd, MSG_FIN_SESSION, 0, NULL, 0);
         close(fd);
     }
 }

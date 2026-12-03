@@ -1,26 +1,26 @@
 CC      ?= gcc
 CFLAGS  ?= -Wall -Wextra -std=c11 -g -D_DEFAULT_SOURCE -D_POSIX_C_SOURCE=200809L
-CFLAGS  += -Iinclude -MMD -MP
-LDLIBS_SERVER = -lz
+CFLAGS  += -Isrc -MMD -MP
+LDLIBS_SERVEUR = -lz
 LDLIBS_CLIENT = -lz -lncurses
 
 BUILD   = build
-COMMON  = $(wildcard src/common/*.c)
-SERVER  = $(wildcard src/server/*.c)
+COMMON  = $(wildcard src/commun/*.c src/reseau/*.c src/transfert/*.c)
+SERVEUR  = $(wildcard src/serveur/*.c)
 CLIENT  = $(wildcard src/client/*.c)
 
 COMMON_OBJ = $(COMMON:src/%.c=$(BUILD)/%.o)
-SERVER_OBJ = $(SERVER:src/%.c=$(BUILD)/%.o)
+SERVEUR_OBJ = $(SERVEUR:src/%.c=$(BUILD)/%.o)
 CLIENT_OBJ = $(CLIENT:src/%.c=$(BUILD)/%.o)
 
 .PHONY: all clean format
 
-all: ftp_server ftp_client
+all: serveur_ftp client_ftp
 
-ftp_server: $(COMMON_OBJ) $(SERVER_OBJ)
-	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS_SERVER)
+serveur_ftp: $(COMMON_OBJ) $(SERVEUR_OBJ)
+	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS_SERVEUR)
 
-ftp_client: $(COMMON_OBJ) $(CLIENT_OBJ)
+client_ftp: $(COMMON_OBJ) $(CLIENT_OBJ)
 	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS_CLIENT)
 
 $(BUILD)/%.o: src/%.c
@@ -28,9 +28,9 @@ $(BUILD)/%.o: src/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 format:
-	clang-format -i include/*.h src/*/*.c
+	clang-format -i src/*/*.h src/*/*.c
 
 clean:
-	rm -rf $(BUILD) ftp_server ftp_client
+	rm -rf $(BUILD) serveur_ftp client_ftp
 
--include $(COMMON_OBJ:.o=.d) $(SERVER_OBJ:.o=.d) $(CLIENT_OBJ:.o=.d)
+-include $(COMMON_OBJ:.o=.d) $(SERVEUR_OBJ:.o=.d) $(CLIENT_OBJ:.o=.d)
