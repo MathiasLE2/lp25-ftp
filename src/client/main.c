@@ -7,10 +7,10 @@
 #include <stdlib.h>
 
 #include "client/client.h"
-#include "common/protocol.h"
-#include "client/ui.h"
+#include "client/interface.h"
+#include "commun/protocole.h"
 
-static void print_usage(const char *prog) {
+static void afficher_aide(const char *programme) {
     printf("Usage : %s -s SERVEUR [-P PORT] [-p MOT_DE_PASSE] [-f SOURCE] "
            "[-u | -z | -d | -r | -i] [ELEMENTS_DISTANTS...]\n"
            "  -h, --help         affiche cette aide\n"
@@ -23,93 +23,102 @@ static void print_usage(const char *prog) {
            "  -d, --download     téléchargement\n"
            "  -r, --remove       suppression\n"
            "  -i, --interactive  menu ncurses (par défaut)\n",
-           prog, DEFAULT_PORT);
+           programme, PORT_PAR_DEFAUT);
 }
 
 int main(int argc, char *argv[]) {
-    client_config cfg = {.host = NULL, .port = DEFAULT_PORT, .password = NULL,
-                         .source = NULL, .mode = MODE_INTERACTIVE, .targets = NULL,
-                         .target_count = 0};
-    static struct option long_opts[] = {
-        {"help", no_argument, NULL, 'h'},        {"server", required_argument, NULL, 's'},
-        {"port", required_argument, NULL, 'P'},  {"password", required_argument, NULL, 'p'},
-        {"source", required_argument, NULL, 'f'}, {"upload", no_argument, NULL, 'u'},
-        {"compress", no_argument, NULL, 'z'},    {"download", no_argument, NULL, 'd'},
-        {"remove", no_argument, NULL, 'r'},      {"interactive", no_argument, NULL, 'i'},
-        {NULL, 0, NULL, 0}};
+    config_client cfg = {.hote = NULL,
+                         .port = PORT_PAR_DEFAUT,
+                         .mot_de_passe = NULL,
+                         .source = NULL,
+                         .mode = MODE_INTERACTIF,
+                         .cibles = NULL,
+                         .nb_cibles = 0};
+    static struct option options_longues[] = {{"help", no_argument, NULL, 'h'},
+                                              {"server", required_argument, NULL, 's'},
+                                              {"port", required_argument, NULL, 'P'},
+                                              {"password", required_argument, NULL, 'p'},
+                                              {"source", required_argument, NULL, 'f'},
+                                              {"upload", no_argument, NULL, 'u'},
+                                              {"compress", no_argument, NULL, 'z'},
+                                              {"download", no_argument, NULL, 'd'},
+                                              {"remove", no_argument, NULL, 'r'},
+                                              {"interactive", no_argument, NULL, 'i'},
+                                              {NULL, 0, NULL, 0}};
     int opt;
 
-    while ((opt = getopt_long(argc, argv, "hs:P:p:f:uzdri", long_opts, NULL)) != -1) {
+    while ((opt = getopt_long(argc, argv, "hs:P:p:f:uzdri", options_longues, NULL)) != -1) {
         switch (opt) {
         case 'h':
-            print_usage(argv[0]);
+            afficher_aide(argv[0]);
             return EXIT_SUCCESS;
         case 's':
-            cfg.host = optarg;
+            cfg.hote = optarg;
             break;
         case 'P':
             cfg.port = (uint16_t)atoi(optarg); /* TODO : valider avec strtol */
             break;
         case 'p':
-            cfg.password = optarg;
+            cfg.mot_de_passe = optarg;
             break;
         case 'f':
             cfg.source = optarg;
             break;
         case 'u':
-            cfg.mode = MODE_UPLOAD;
+            cfg.mode = MODE_ENVOI;
             break;
         case 'z':
-            cfg.mode = MODE_COMPRESS;
+            cfg.mode = MODE_ENVOI_COMPRESSE;
             break;
         case 'd':
-            cfg.mode = MODE_DOWNLOAD;
+            cfg.mode = MODE_TELECHARGEMENT;
             break;
         case 'r':
-            cfg.mode = MODE_REMOVE;
+            cfg.mode = MODE_SUPPRESSION;
             break;
         case 'i':
-            cfg.mode = MODE_INTERACTIVE;
+            cfg.mode = MODE_INTERACTIF;
             break;
         default:
-            print_usage(argv[0]);
+            afficher_aide(argv[0]);
             return EXIT_FAILURE;
         }
     }
-    cfg.targets = &argv[optind];
-    cfg.target_count = argc - optind;
+    cfg.cibles = &argv[optind];
+    cfg.nb_cibles = argc - optind;
 
-    if (cfg.host == NULL) {
-        print_usage(argv[0]);
+    if (cfg.hote == NULL) {
+        afficher_aide(argv[0]);
         return EXIT_FAILURE;
     }
     /* TODO : demander le mot de passe sans écho si absent (termios) */
 
-    int fd = client_connect(&cfg);
+    int fd = client_connecter(&cfg);
     if (fd < 0) {
-        fprintf(stderr, "Connexion impossible à %s:%u\n", cfg.host, cfg.port);
+        fprintf(stderr, "Connexion impossible à %s:%u\n", cfg.hote, cfg.port);
         return EXIT_FAILURE;
     }
     int ret = 0;
     switch (cfg.mode) {
-    case MODE_UPLOAD:
-    case MODE_COMPRESS:
-        ret = client_upload(fd, cfg.source, cfg.mode == MODE_COMPRESS, anim_progress, NULL);
+    case MODE_ENVOI:
+    case MODE_ENVOI_COMPRESSE:
+        ret = client_envoyer(fd, cfg.source, cfg.mode == MODE_ENVOI_COMPRESSE,
+                             animation_progression, NULL);
         break;
-    case MODE_DOWNLOAD:
-        for (int i=0; i<cfg.target_count && ret==0; ++i) {
-            ret = client_download(fd, cfg.targets[i], cfg.source, anim_progress, NULL);
+    case MODE_TELECHARGEMENT:
+        for (int i=0; i<cfg.nb_cibles && ret==0; ++i) {
+            ret = client_telecharger(fd, cfg.cibles[i], cfg.source, animation_progression, NULL);
         }
         break;
-    case MODE_REMOVE:
-        for (int i=0; i<cfg.target_count && ret==0; ++i) {
-            ret = client_remove(fd, cfg.targets[i]);
+    case MODE_SUPPRESSION:
+        for (int i=0; i<cfg.nb_cibles && ret==0; ++i) {
+            ret = client_supprimer(fd, cfg.cibles[i]);
         }
         break;
-    case MODE_INTERACTIVE:
-        ret = ui_run(fd, &cfg);
+    case MODE_INTERACTIF:
+        ret = interface_lancer(fd, &cfg);
         break;
     }
-    client_disconnect(fd);
+    client_deconnecter(fd);
     return ret == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
