@@ -5,8 +5,8 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-#include "client.h"
-#include "network.h"
+#include "client/client.h"
+#include "network/network.h"
 
 int client_connect(const client_config *cfg) {
     (void)cfg;

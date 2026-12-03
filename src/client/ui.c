@@ -4,7 +4,7 @@
  */
 #include <ncurses.h>
 
-#include "ui.h"
+#include "client/ui.h"
 
 int ui_run(int fd, const client_config *cfg) {
     (void)fd;

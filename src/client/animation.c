@@ -2,7 +2,7 @@
  * @file animation.c
  * @brief Animations Mario (brut) et Sonic (compressé) (à compléter par Arthur).
  */
-#include "ui.h"
+#include "client/ui.h"
 
 void anim_progress(const transfer_stats *stats, void *user_data) {
     (void)user_data;

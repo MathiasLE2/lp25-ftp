@@ -4,8 +4,8 @@
  */
 #include <stdio.h>
 
-#include "network.h"
-#include "server.h"
+#include "network/network.h"
+#include "server/server.h"
 
 int server_run(const server_config *cfg) {
     if (cfg == NULL) {

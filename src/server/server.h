@@ -23,6 +23,9 @@ int server_run(const server_config *cfg);
 /** Traite toutes les requêtes d'un client jusqu'à MSG_BYE ou déconnexion. */
 int server_handle_client(int fd, const server_config *cfg);
 
+/** Vérifie le mot de passe reçu dans MSG_AUTH. Retourne 0 si correct. */
+int server_check_password(const server_config *cfg, const char *received, size_t len);
+
 /**
  * Résout rel dans root et refuse toute sortie de la racine (../, liens).
  * @return 0 si out contient un chemin sûr, -1 sinon.

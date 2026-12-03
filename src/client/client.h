@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "transfer.h"
+#include "transfer/transfer.h"
 
 typedef enum {
     MODE_INTERACTIVE = 0,

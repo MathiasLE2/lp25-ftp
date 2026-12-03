@@ -2,7 +2,7 @@
  * @file transfer.c
  * @brief Implémentation de transfer.h (à compléter par Antoine).
  */
-#include "transfer.h"
+#include "transfer/transfer.h"
 
 uint64_t transfer_total_size(const char *path) {
     (void)path;
