@@ -3,6 +3,7 @@
  * @brief Sérialisation des en-têtes et des entrées (à compléter : Poste 1).
  */
 #include "commun/protocole.h"
+#include <string.h>
 
 /* Fonctions découpant les entiers octets par octets, en 32 et 64 bits */
 static void ecrire_u32(uint8_t *dst, uint32_t val) {
@@ -51,28 +52,75 @@ static uint64_t lire_u64(const uint8_t *src) {
 
 
 void protocole_encoder_entete(const entete_message *entete, uint8_t *sortie) {
-    (void)entete;
-    (void)sortie;
-    /* TODO [Poste 1] : sortie[0] = type, sortie[1] = drapeaux, sortie[2..3] = 0, sortie[4..7] = longueur */
+    if (entete == NULL || sortie == NULL) {
+        return;
+    }
+
+    sortie[0] = entete->type;
+    sortie[1] = entete->drapeaux;
+    sortie[2] = 0;
+    sortie[3] = 0;
+    ecrire_u32(&sortie[4], entete->longueur);
 }
 
 void protocole_decoder_entete(const uint8_t *entree, entete_message *entete) {
-    (void)entree;
-    (void)entete;
-    /* TODO [Poste 1] */
+    if (entree == NULL || entete == NULL) {
+        return;
+    }
+
+    entete->type = entree[0];
+    entete->drapeaux = entree[1];
+    entete->longueur = lire_u32(&entree[4]);
 }
 
 size_t protocole_encoder_element(const info_element *element, uint8_t *tampon,
                                  size_t taille_tampon) {
-    (void)element;
-    (void)tampon;
-    (void)taille_tampon;
-    return 0; /* TODO [Poste 1] */
+    size_t chemin_len;
+    size_t taille_totale;
+
+    if (element == NULL || tampon == NULL) {
+        return 0;
+    }
+
+    chemin_len = (size_t)element->longueur_chemin;
+    taille_totale = 17U + chemin_len;
+    if (taille_tampon < taille_totale || element->longueur_chemin >= LONGUEUR_CHEMIN_MAX) {
+        return 0;
+    }
+
+    tampon[0] = element->type_element;
+    ecrire_u64(&tampon[1], element->taille);
+    ecrire_u64(&tampon[9], element->date_modif);
+    memcpy(&tampon[17], element->chemin, chemin_len);
+
+    return taille_totale;
 }
 
 int protocole_decoder_element(const uint8_t *tampon, size_t len, info_element *element) {
-    (void)tampon;
-    (void)len;
-    (void)element;
-    return -1; /* TODO [Poste 1] : vérifier len et longueur_chemin < LONGUEUR_CHEMIN_MAX */
+    uint16_t chemin_len;
+    size_t taille_totale;
+
+    if (tampon == NULL || element == NULL || len < 17U) {
+        return -1;
+    }
+
+    element->type_element = tampon[0];
+    element->taille = lire_u64(&tampon[1]);
+    element->date_modif = lire_u64(&tampon[9]);
+
+    chemin_len = (uint16_t)(len - 17U);
+    if (chemin_len >= LONGUEUR_CHEMIN_MAX) {
+        return -1;
+    }
+
+    taille_totale = 17U + (size_t)chemin_len;
+    if (len < taille_totale) {
+        return -1;
+    }
+
+    element->longueur_chemin = chemin_len;
+    memcpy(element->chemin, &tampon[17], chemin_len);
+    element->chemin[chemin_len] = '\0';
+
+    return 0;
 }
