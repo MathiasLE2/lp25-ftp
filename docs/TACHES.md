@@ -24,7 +24,7 @@ Cochez les cases au fur et à mesure (`- [x]`).
 
 À faire **en premier**, les autres parties en dépendent.
 
-- [ ] `protocole.c` : encoder et décoder l'en-tête et `info_element` en ordre réseau
+- [x] `protocole.c` : encoder et décoder l'en-tête et `info_element` en ordre réseau
 - [ ] `reseau.c` : `reseau_envoyer_tout` et `reseau_recevoir_tout`
 - [ ] `reseau.c` : `reseau_envoyer_message`, `reseau_recevoir_message`, `reseau_envoyer_erreur`
 - [ ] `reseau.c` : `reseau_ecouter`, `reseau_accepter`, `reseau_connecter` (IP ou nom DNS)
