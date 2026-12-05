@@ -20,7 +20,7 @@ Cochez les cases au fur et à mesure (`- [x]`).
 - [ ] `transfert.c` : `transfert_envoyer_chemin` (un fichier, puis les dossiers récursifs, option compression)
 - [ ] `transfert.c` : `transfert_recevoir_chemin` (recréer fichiers et dossiers, appeler le `rappel_progression`)
 
-## Poste 1 : réseau et protocole (`src/reseau/`, `src/commun/`), Louis ou Antoine
+## Antoine : réseau et protocole (`src/reseau/`, `src/commun/`)
 
 À faire **en premier**, les autres parties en dépendent.
 
@@ -30,7 +30,7 @@ Cochez les cases au fur et à mesure (`- [x]`).
 - [ ] `reseau.c` : `reseau_ecouter`, `reseau_accepter`, `reseau_connecter` (IP ou nom DNS)
 - [ ] `Makefile` : le garder à jour
 
-## Poste 2 : serveur (`src/serveur/`), Louis ou Antoine
+## Louis : serveur (`src/serveur/`), Louis ou Antoine
 
 - [ ] `main.c` : valider le port, résoudre la racine avec `realpath()`
 - [ ] `authentification.c` : `serveur_verifier_mot_de_passe`
