@@ -1,7 +1,4 @@
-/**
- * @file client.h
- * @brief Client FTP : connexion et actions de haut niveau (responsable : Mathias).
- */
+
 #ifndef CLIENT_H
 #define CLIENT_H
 
@@ -19,18 +16,17 @@ typedef enum {
     MODE_SUPPRESSION
 } mode_client;
 
-/** Configuration issue de la ligne de commande. */
+
 typedef struct {
     char *hote;
     uint16_t port;
     char *mot_de_passe;
     char *source;
     mode_client mode;
-    char **cibles; /**< éléments distants pour -d / -r */
+    char **cibles; 
     int nb_cibles;
 } config_client;
 
-/** Élément d'un listing distant. */
 typedef struct {
     char *nom;
     bool est_dossier;
