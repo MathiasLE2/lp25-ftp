@@ -3,10 +3,12 @@
  * @brief Sérialisation et désérialisation du protocole LP25 FTP.
  */
 #include "commun/protocole.h"
+
+#include <limits.h>
 #include <string.h>
 
 /**
- * @brief Écrit un entier 32 bits en big-endian dans un tampon.
+ * @brief Écrit un entier 32 bits non signé en big-endian dans un tampon.
  *
  * @param dst Tampon de destination d'au moins 4 octets.
  * @param val Valeur 32 bits en ordre hôte.
@@ -23,7 +25,7 @@ static void ecrire_u32(uint8_t *dst, uint32_t val) {
 }
 
 /**
- * @brief Lit un entier 32 bits encodé en big-endian depuis un tampon.
+ * @brief Lit un entier 32 bits non signé encodé en big-endian depuis un tampon.
  *
  * @param src Tampon source d'au moins 4 octets.
  * @return Valeur 32 bits en ordre hôte.
@@ -38,7 +40,7 @@ static uint32_t lire_u32(const uint8_t *src) {
 }
 
 /**
- * @brief Écrit un entier 64 bits en big-endian dans un tampon.
+ * @brief Écrit un entier 64 bits non signé en big-endian dans un tampon.
  *
  * @param dst Tampon de destination d'au moins 8 octets.
  * @param val Valeur 64 bits en ordre hôte.
@@ -59,7 +61,7 @@ static void ecrire_u64(uint8_t *dst, uint64_t val) {
 }
 
 /**
- * @brief Lit un entier 64 bits encodé en big-endian depuis un tampon.
+ * @brief Lit un entier 64 bits non signé encodé en big-endian depuis un tampon.
  *
  * @param src Tampon source d'au moins 8 octets.
  * @return Valeur 64 bits en ordre hôte.
@@ -75,107 +77,106 @@ static uint64_t lire_u64(const uint8_t *src) {
 }
 
 /**
- * @brief Encode la structure entete_message sur TAILLE_ENTETE octets.
+ * @brief Sérialise un en-tête de message en octets réseau (TAILLE_ENTETE octets).
  *
- * @param entete En-tête à sérialiser.
+ * @param entete Structure d'en-tête source.
  * @param dst Tampon de destination d'au moins TAILLE_ENTETE octets.
  */
-void protocole_encoder_entete(const entete_message *entete, uint8_t *sortie) {
-    if (entete == NULL || sortie == NULL) {
+void protocole_encoder_entete(const entete_message *entete, uint8_t *dst) {
+    if (entete == NULL || dst == NULL) {
         return;
     }
 
-    sortie[0] = entete->type;
-    sortie[1] = entete->drapeaux;
-    sortie[2] = 0;
-    sortie[3] = 0;
-    ecrire_u32(&sortie[4], entete->longueur);
+    dst[0] = entete->type;
+    dst[1] = entete->drapeaux;
+    dst[2] = 0;
+    dst[3] = 0;
+    ecrire_u32(&dst[4], entete->longueur);
 }
 
 /**
- * @brief Décode TAILLE_ENTETE octets vers une structure entete_message.
+ * @brief Désérialise un en-tête de message depuis un tampon réseau.
  *
  * @param src Tampon source d'au moins TAILLE_ENTETE octets.
- * @param entete Structure d'en-tête à remplir.
+ * @param entete Structure d'en-tête de destination.
  */
-void protocole_decoder_entete(const uint8_t *entree, entete_message *entete) {
-    if (entree == NULL || entete == NULL) {
+void protocole_decoder_entete(const uint8_t *src, entete_message *entete) {
+    if (src == NULL || entete == NULL) {
         return;
     }
 
-    entete->type = entree[0];
-    entete->drapeaux = entree[1];
-    entete->longueur = lire_u32(&entree[4]);
+    entete->type = src[0];
+    entete->drapeaux = src[1];
+    entete->longueur = lire_u32(&src[4]);
 }
 
 /**
- * @brief Encode une structure info_element en format filaire big-endian.
+ * @brief Sérialise une structure info_element dans un tampon binaire.
  *
- * @param info Élément à sérialiser.
+ * @param info Structure décrivant l'élément (fichier, dossier, etc.).
  * @param dst Tampon de destination.
- * @param cap Taille maximale disponible dans dst.
- * @return Nombre d'octets écrits, ou -1 en cas d'erreur.
+ * @param cap Capacité disponible dans dst en octets.
+ * @return Nombre d'octets écrits, ou -1 en cas d'erreur ou de capacité insuffisante.
  */
-size_t protocole_encoder_element(const info_element *element, uint8_t *tampon,
-                                 size_t taille_tampon) {
+int protocole_encoder_info(const info_element *info, uint8_t *dst, size_t cap) {
     size_t chemin_len;
     size_t taille_totale;
 
-    if (element == NULL || tampon == NULL) {
-        return 0;
-    }
-
-    chemin_len = strlen(element->chemin);
-    if (chemin_len >= LONGUEUR_CHEMIN_MAX) {
-        return 0;
-    }
-
-    taille_totale = (size_t)TAILLE_FIXE_ELEMENT + chemin_len;
-    if (taille_tampon < taille_totale) {
-        return 0;
-    }
-
-    tampon[0] = (uint8_t)element->type;
-    ecrire_u32(&tampon[1], element->mode);
-    ecrire_u64(&tampon[5], element->taille);
-    ecrire_u32(&tampon[13], (uint32_t)chemin_len);
-    memcpy(&tampon[TAILLE_FIXE_ELEMENT], element->chemin, chemin_len);
-
-    return taille_totale;
-}
-
-/**
- * @brief Décode un élément info_element depuis un flux d'octets sérialisé.
- *
- * @param src Tampon source.
- * @param len Nombre d'octets disponibles dans src.
- * @param info Structure info_element à remplir.
- * @return Nombre d'octets consommés, ou -1 en cas d'erreur.
- */
-int protocole_decoder_element(const uint8_t *tampon, size_t len, info_element *element) {
-    uint32_t chemin_len;
-    size_t taille_totale;
-
-    if (tampon == NULL || element == NULL || len < (size_t)TAILLE_FIXE_ELEMENT) {
+    if (info == NULL || dst == NULL) {
         return -1;
     }
 
-    element->type = (type_element)tampon[0];
-    element->mode = lire_u32(&tampon[1]);
-    element->taille = lire_u64(&tampon[5]);
-    chemin_len = lire_u32(&tampon[13]);
+    chemin_len = strlen(info->chemin);
+    if (chemin_len >= LONGUEUR_CHEMIN_MAX) {
+        return -1;
+    }
+
+    taille_totale = (size_t)TAILLE_FIXE_ELEMENT + chemin_len;
+    if (cap < taille_totale || taille_totale > (size_t)INT_MAX) {
+        return -1;
+    }
+
+    dst[0] = (uint8_t)info->type;
+    ecrire_u32(&dst[1], info->mode);
+    ecrire_u64(&dst[5], info->taille);
+    ecrire_u32(&dst[13], (uint32_t)chemin_len);
+    memcpy(&dst[TAILLE_FIXE_ELEMENT], info->chemin, chemin_len);
+
+    return (int)taille_totale;
+}
+
+/**
+ * @brief Désérialise un tampon binaire vers une structure info_element.
+ *
+ * @param src Tampon source contenant les données sérialisées.
+ * @param len Taille disponible dans src en octets.
+ * @param info Structure de destination à remplir.
+ * @return Nombre d'octets lus, ou -1 en cas de données invalides ou tronquées.
+ */
+int protocole_decoder_info(const uint8_t *src, size_t len, info_element *info) {
+    uint32_t chemin_len;
+    size_t taille_totale;
+
+    if (src == NULL || info == NULL || len < (size_t)TAILLE_FIXE_ELEMENT) {
+        return -1;
+    }
+
+    info->type = (type_element)src[0];
+    info->mode = lire_u32(&src[1]);
+    info->taille = lire_u64(&src[5]);
+    chemin_len = lire_u32(&src[13]);
 
     if ((size_t)chemin_len >= LONGUEUR_CHEMIN_MAX) {
         return -1;
     }
 
     taille_totale = (size_t)TAILLE_FIXE_ELEMENT + (size_t)chemin_len;
-    if (len < taille_totale) {
+    if (len < taille_totale || taille_totale > (size_t)INT_MAX) {
         return -1;
     }
 
-    memcpy(element->chemin, &tampon[TAILLE_FIXE_ELEMENT], (size_t)chemin_len);
-    element->chemin[chemin_len] = '\0';
+    memcpy(info->chemin, &src[TAILLE_FIXE_ELEMENT], (size_t)chemin_len);
+    info->chemin[chemin_len] = '\0';
 
-    return 0;
+    return (int)taille_totale;
 }
