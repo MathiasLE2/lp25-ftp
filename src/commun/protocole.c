@@ -1,6 +1,5 @@
 /**
  * @file protocole.c
- * @brief Sérialisation des en-têtes et des entrées (à compléter : Poste 1).
  */
 #include "commun/protocole.h"
 #include <string.h>
@@ -22,7 +21,8 @@ static uint32_t lire_u32(const uint8_t *src) {
         return 0;
     }
 
-    return ((uint32_t)src[0] << 24) | ((uint32_t)src[1] << 16) | ((uint32_t)src[2] << 8) | (uint32_t)src[3];
+    return ((uint32_t)src[0] << 24) | ((uint32_t)src[1] << 16) | ((uint32_t)src[2] << 8) |
+           (uint32_t)src[3];
 }
 
 static void ecrire_u64(uint8_t *dst, uint64_t val) {
@@ -45,11 +45,10 @@ static uint64_t lire_u64(const uint8_t *src) {
         return 0;
     }
 
-    return ((uint64_t)src[0] << 56) | ((uint64_t)src[1] << 48) | ((uint64_t)src[2] << 40) | ((uint64_t)src[3] << 32) | ((uint64_t)src[4] << 24) | ((uint64_t)src[5] << 16) | ((uint64_t)src[6] << 8) | (uint64_t)src[7];
+    return ((uint64_t)src[0] << 56) | ((uint64_t)src[1] << 48) | ((uint64_t)src[2] << 40) |
+           ((uint64_t)src[3] << 32) | ((uint64_t)src[4] << 24) | ((uint64_t)src[5] << 16) |
+           ((uint64_t)src[6] << 8) | (uint64_t)src[7];
 }
-
-
-
 
 void protocole_encoder_entete(const entete_message *entete, uint8_t *sortie) {
     if (entete == NULL || sortie == NULL) {
@@ -82,44 +81,48 @@ size_t protocole_encoder_element(const info_element *element, uint8_t *tampon,
         return 0;
     }
 
-    chemin_len = (size_t)element->longueur_chemin;
-    taille_totale = 17U + chemin_len;
-    if (taille_tampon < taille_totale || element->longueur_chemin >= LONGUEUR_CHEMIN_MAX) {
+    chemin_len = strlen(element->chemin);
+    if (chemin_len >= LONGUEUR_CHEMIN_MAX) {
         return 0;
     }
 
-    tampon[0] = element->type_element;
-    ecrire_u64(&tampon[1], element->taille);
-    ecrire_u64(&tampon[9], element->date_modif);
-    memcpy(&tampon[17], element->chemin, chemin_len);
+    taille_totale = (size_t)TAILLE_FIXE_ELEMENT + chemin_len;
+    if (taille_tampon < taille_totale) {
+        return 0;
+    }
+
+    tampon[0] = (uint8_t)element->type;
+    ecrire_u32(&tampon[1], element->mode);
+    ecrire_u64(&tampon[5], element->taille);
+    ecrire_u32(&tampon[13], (uint32_t)chemin_len);
+    memcpy(&tampon[TAILLE_FIXE_ELEMENT], element->chemin, chemin_len);
 
     return taille_totale;
 }
 
 int protocole_decoder_element(const uint8_t *tampon, size_t len, info_element *element) {
-    uint16_t chemin_len;
+    uint32_t chemin_len;
     size_t taille_totale;
 
-    if (tampon == NULL || element == NULL || len < 17U) {
+    if (tampon == NULL || element == NULL || len < (size_t)TAILLE_FIXE_ELEMENT) {
         return -1;
     }
 
-    element->type_element = tampon[0];
-    element->taille = lire_u64(&tampon[1]);
-    element->date_modif = lire_u64(&tampon[9]);
+    element->type = (type_element)tampon[0];
+    element->mode = lire_u32(&tampon[1]);
+    element->taille = lire_u64(&tampon[5]);
+    chemin_len = lire_u32(&tampon[13]);
 
-    chemin_len = (uint16_t)(len - 17U);
-    if (chemin_len >= LONGUEUR_CHEMIN_MAX) {
+    if ((size_t)chemin_len >= LONGUEUR_CHEMIN_MAX) {
         return -1;
     }
 
-    taille_totale = 17U + (size_t)chemin_len;
+    taille_totale = (size_t)TAILLE_FIXE_ELEMENT + (size_t)chemin_len;
     if (len < taille_totale) {
         return -1;
     }
 
-    element->longueur_chemin = chemin_len;
-    memcpy(element->chemin, &tampon[17], chemin_len);
+    memcpy(element->chemin, &tampon[TAILLE_FIXE_ELEMENT], (size_t)chemin_len);
     element->chemin[chemin_len] = '\0';
 
     return 0;
