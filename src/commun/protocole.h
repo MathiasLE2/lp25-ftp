@@ -69,6 +69,12 @@ typedef struct {
     char chemin[LONGUEUR_CHEMIN_MAX]; /**< nom (listing) ou chemin relatif (transfert) */
 } info_element;
 
+/**
+ * @brief Sérialise un en-tête de message en octets réseau (TAILLE_ENTETE octets).
+ *
+ * @param entete Structure d'en-tête source.
+ * @param dst Tampon de destination d'au moins TAILLE_ENTETE octets.
+ */
 void protocole_encoder_entete(const entete_message *entete, uint8_t *dst);
 
 /**
@@ -98,4 +104,5 @@ int protocole_encoder_info(const info_element *info, uint8_t *dst, size_t cap);
  * @return Nombre d'octets lus, ou -1 en cas de données invalides ou tronquées.
  */
 int protocole_decoder_info(const uint8_t *src, size_t len, info_element *info);
+
 #endif
