@@ -1,7 +1,4 @@
-/**
- * @file interface.c
- * @brief Menu interactif ncurses (à compléter par Mathias).
- */
+
 #include <dirent.h>
 #include <ncurses.h>
 #include <string.h>
@@ -31,15 +28,47 @@ static void lire_dossier_local(void) {
     }
     closedir(dossier);
 }
-
-int interface_lancer(int fd, const config_client *cfg) {
-    (void)fd;
-    (void)cfg;
-    initscr();
-    printw("Menu interactif : a implementer (q pour quitter)");
-    refresh();
-    while (getch() != 'q') {
+static void afficher_panneau_local(int curseur) {
+    mvprintw(0, 0, "Fichiers locaux");
+    for (int i = 0; i < nb_locaux && i < LINES - 3; i++) {
+        if (i == curseur) {
+            attron(A_REVERSE);
+        }
+        mvprintw(i + 2, 1, "%s", noms_locaux[i]);
+        if (i == curseur) {
+            attroff(A_REVERSE);
+        }
     }
-    endwin();
+    mvprintw(LINES - 1, 0, "Fleches haut/bas : se deplacer    q : quitter");
+}
+int interface_lancer(int fd, const config_client *cfg) {
+    (void)fd;     /*
+    (void)cfg;
+    int curseur = 0;   
+    int touche = 0;   
+
+    lire_dossier_local();
+
+    initscr();          
+    noecho();            
+    cbreak();               
+    keypad(stdscr, TRUE);   
+    curs_set(0);           
+
+    while (touche != 'q') {
+        clear();
+        afficher_panneau_local(curseur);
+        refresh();         
+
+        touche = getch();   
+        if (touche == KEY_UP && curseur > 0) {
+            curseur--;
+        }
+        if (touche == KEY_DOWN && curseur < nb_locaux - 1 && curseur < LINES - 4) {
+            curseur++;
+        }
+    }
+
+    endwin();   
     return 0;
 }
