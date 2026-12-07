@@ -42,7 +42,7 @@ static void afficher_panneau_local(int curseur) {
     mvprintw(LINES - 1, 0, "Fleches haut/bas : se deplacer    q : quitter");
 }
 int interface_lancer(int fd, const config_client *cfg) {
-    (void)fd;     /*
+    (void)fd;   
     (void)cfg;
     int curseur = 0;   
     int touche = 0;   
