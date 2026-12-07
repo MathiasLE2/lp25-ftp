@@ -1,15 +1,17 @@
 /**
  * @file reseau.c
- * @brief Implémentation de reseau.h (à compléter : Poste 1).
  */
 #include "reseau/reseau.h"
+
 #include <arpa/inet.h>
+#include <errno.h>
+#include <netdb.h>
 #include <netinet/in.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
 #include <unistd.h>
-#include <netdb.h>
-#include <stdio.h>
 
 int reseau_ecouter(uint16_t port, int file_attente) {
     int fd;
@@ -99,39 +101,142 @@ int reseau_connecter(const char *hote, uint16_t port) {
 }
 
 int reseau_envoyer_tout(int fd, const void *tampon, size_t len) {
-    (void)fd;
-    (void)tampon;
-    (void)len;
-    return -1; /* TODO [Poste 1] */
+    const uint8_t *courant;
+    size_t restant;
+    ssize_t envoye;
+    if (fd < 0 || (len > 0 && tampon == NULL)) {
+        return -1;
+    }
+    if (len == 0) {
+        return 0;
+    }
+    courant = (const uint8_t *)tampon;
+    restant = len;
+    while (restant > 0) {
+        envoye = send(fd, courant, restant, 0);
+        if (envoye < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            return -1;
+        }
+        if (envoye == 0) {
+            return -1;
+        }
+        courant += (size_t)envoye;
+        restant -= (size_t)envoye;
+    }
+    return 0;
 }
 
 int reseau_recevoir_tout(int fd, void *tampon, size_t len) {
-    (void)fd;
-    (void)tampon;
-    (void)len;
-    return -1; /* TODO [Poste 1] */
+    uint8_t *courant;
+    size_t restant;
+    ssize_t recu;
+    if (fd < 0 || (len > 0 && tampon == NULL)) {
+        return -1;
+    }
+    if (len == 0) {
+        return 0;
+    }
+    courant = (uint8_t *)tampon;
+    restant = len;
+    while (restant > 0) {
+        recu = recv(fd, courant, restant, 0);
+        if (recu < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            return -1;
+        }
+        if (recu == 0) {
+            return -1;
+        }
+        courant += (size_t)recu;
+        restant -= (size_t)recu;
+    }
+    return 0;
 }
 
 int reseau_envoyer_message(int fd, uint8_t type, uint8_t drapeaux, const void *donnees,
                            uint32_t len) {
-    (void)fd;
-    (void)type;
-    (void)drapeaux;
-    (void)donnees;
-    (void)len;
-    return -1; /* TODO [Poste 1] */
+    entete_message entete;
+    uint8_t tampon_entete[TAILLE_ENTETE];
+    if (fd < 0 || len > TAILLE_DONNEES_MAX || (len > 0 && donnees == NULL)) {
+        return -1;
+    }
+    entete.type = type;
+    entete.drapeaux = drapeaux;
+    entete.longueur = len;
+    protocole_encoder_entete(&entete, tampon_entete);
+    if (reseau_envoyer_tout(fd, tampon_entete, TAILLE_ENTETE) != 0) {
+        return -1;
+    }
+    if (len > 0) {
+        if (reseau_envoyer_tout(fd, donnees, (size_t)len) != 0) {
+            return -1;
+        }
+    }
+    return 0;
 }
 
 int reseau_recevoir_message(int fd, entete_message *entete, void **donnees) {
-    (void)fd;
-    (void)entete;
-    (void)donnees;
-    return -1; /* TODO [Poste 1] */
+    uint8_t tampon_entete[TAILLE_ENTETE];
+    void *tampon_donnees = NULL;
+    if (fd < 0 || entete == NULL || donnees == NULL) {
+        return -1;
+    }
+    *donnees = NULL;
+    if (reseau_recevoir_tout(fd, tampon_entete, TAILLE_ENTETE) != 0) {
+        return -1;
+    }
+    protocole_decoder_entete(tampon_entete, entete);
+    if (entete->longueur > TAILLE_DONNEES_MAX) {
+        return -1;
+    }
+    if (entete->longueur > 0) {
+        tampon_donnees = malloc((size_t)entete->longueur);
+        if (tampon_donnees == NULL) {
+            return -1;
+        }
+        if (reseau_recevoir_tout(fd, tampon_donnees, (size_t)entete->longueur) != 0) {
+            free(tampon_donnees);
+            return -1;
+        }
+    }
+    *donnees = tampon_donnees;
+    return 0;
 }
 
 int reseau_envoyer_erreur(int fd, code_erreur code, const char *text) {
-    (void)fd;
-    (void)code;
-    (void)text;
-    return -1; /* TODO [Poste 1] */
+    size_t texte_len = 0;
+    size_t charge_len;
+    uint8_t *charge;
+    if (fd < 0) {
+        return -1;
+    }
+    if (text != NULL) {
+        texte_len = strlen(text);
+    }
+    if (texte_len > (size_t)TAILLE_DONNEES_MAX - 4U) {
+        return -1;
+    }
+    charge_len = 4U + texte_len;
+    charge = malloc(charge_len);
+    if (charge == NULL) {
+        return -1;
+    }
+    charge[0] = (uint8_t)(((uint32_t)code >> 24) & 0xFFU);
+    charge[1] = (uint8_t)(((uint32_t)code >> 16) & 0xFFU);
+    charge[2] = (uint8_t)(((uint32_t)code >> 8) & 0xFFU);
+    charge[3] = (uint8_t)((uint32_t)code & 0xFFU);
+    if (texte_len > 0) {
+        memcpy(&charge[4], text, texte_len);
+    }
+    if (reseau_envoyer_message(fd, MSG_ERREUR, 0, charge, (uint32_t)charge_len) != 0) {
+        free(charge);
+        return -1;
+    }
+    free(charge);
+    return 0;
 }
