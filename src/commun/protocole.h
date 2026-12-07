@@ -69,20 +69,33 @@ typedef struct {
     char chemin[LONGUEUR_CHEMIN_MAX]; /**< nom (listing) ou chemin relatif (transfert) */
 } info_element;
 
-/** Écrit entete dans sortie (TAILLE_ENTETE octets, ordre réseau). */
-void protocole_encoder_entete(const entete_message *entete, uint8_t *sortie);
-
-/** Lit un en-tête depuis entree (TAILLE_ENTETE octets). */
-void protocole_decoder_entete(const uint8_t *entree, entete_message *entete);
+void protocole_encoder_entete(const entete_message *entete, uint8_t *dst);
 
 /**
- * Encode element dans tampon.
- * @return nombre d'octets écrits, ou 0 si taille_tampon est trop petit.
+ * @brief Désérialise un en-tête de message depuis un tampon réseau.
+ *
+ * @param src Tampon source d'au moins TAILLE_ENTETE octets.
+ * @param entete Structure d'en-tête de destination.
  */
-size_t protocole_encoder_element(const info_element *element, uint8_t *tampon,
-                                 size_t taille_tampon);
+void protocole_decoder_entete(const uint8_t *src, entete_message *entete);
 
-/** Décode une info_element. Retourne 0, ou -1 si la charge utile est invalide. */
-int protocole_decoder_element(const uint8_t *tampon, size_t len, info_element *element);
+/**
+ * @brief Sérialise une structure info_element dans un tampon binaire.
+ *
+ * @param info Structure décrivant l'élément (fichier, dossier, etc.).
+ * @param dst Tampon de destination.
+ * @param cap Capacité disponible dans dst en octets.
+ * @return Nombre d'octets écrits, ou -1 en cas d'erreur ou de capacité insuffisante.
+ */
+int protocole_encoder_info(const info_element *info, uint8_t *dst, size_t cap);
 
+/**
+ * @brief Désérialise un tampon binaire vers une structure info_element.
+ *
+ * @param src Tampon source contenant les données sérialisées.
+ * @param len Taille disponible dans src en octets.
+ * @param info Structure de destination à remplir.
+ * @return Nombre d'octets lus, ou -1 en cas de données invalides ou tronquées.
+ */
+int protocole_decoder_info(const uint8_t *src, size_t len, info_element *info);
 #endif
