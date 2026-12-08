@@ -6,7 +6,7 @@ Cochez les cases au fur et à mesure (`- [x]`).
 
 ## Mathias : le client (`src/client/`)
 
-- [ ] `main.c` : valider le port avec `strtol`
+- [x] `main.c` : valider le port avec `strtol`
 - [ ] `main.c` : demander le mot de passe sans écho (termios) et le chemin source s'ils manquent
 - [ ] `client.c` : `client_connecter` (connexion puis `MSG_AUTH`)
 - [ ] `client.c` : `client_lister`, `client_envoyer`, `client_telecharger`, `client_supprimer`
@@ -30,13 +30,13 @@ Cochez les cases au fur et à mesure (`- [x]`).
 - [x] `reseau.c` : `reseau_ecouter`, `reseau_accepter`, `reseau_connecter` (IP ou nom DNS)
 - [ ] `Makefile` : le garder à jour
 
-## Louis : serveur (`src/serveur/`), Louis ou Antoine
+## Louis : serveur (`src/serveur/`)
 
 - [ ] `main.c` : valider le port, résoudre la racine avec `realpath()`
-- [ ] `authentification.c` : `serveur_verifier_mot_de_passe`
-- [ ] `fichiers.c` : `fichiers_resoudre_chemin` (refuser toute sortie de la racine)
-- [ ] `fichiers.c` : `fichiers_lister`, `fichiers_supprimer_recursif`
-- [ ] `serveur.c` : `serveur_lancer` en mode un seul client, puis `serveur_traiter_client`
+- [x] `authentification.c` : `serveur_verifier_mot_de_passe`
+- [x] `fichiers.c` : `fichiers_resoudre_chemin` (refuser toute sortie de la racine)
+- [x] `fichiers.c` : `fichiers_lister`, `fichiers_supprimer_recursif`
+- [x] `serveur.c` : `serveur_lancer` en mode un seul client, puis `serveur_traiter_client`
 - [ ] `serveur.c` : phase 2, mode `-m` avec `fork()` et `SIGCHLD`
 
 ## Tout le monde
