@@ -85,12 +85,6 @@ int client_telecharger(int fd, const char *distant, const char *dossier_local, r
 }
 
 int client_supprimer(int fd, const char *distant) {
-    (void)fd;
-    (void)distant;
-    return -1; /* TODO [Mathias] : MSG_SUPPRIMER */
-}
-
-int client_supprimer(int fd, const char *distant) {
     if (fd < 0 || distant == NULL) {
         return -1;
     }
