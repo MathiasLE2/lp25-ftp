@@ -107,6 +107,60 @@ int client_supprimer(int fd, const char *distant) {
     }
     return 0;
 }
+static int abandonner_liste(element_distant **elements, size_t *nombre) {
+    client_liberer_liste(*elements, *nombre);
+    *elements = NULL;
+    *nombre = 0;
+    return -1;
+}
+
+int client_lister(int fd, const char *distant, element_distant **elements, size_t *nombre) {
+    if (fd < 0 || distant == NULL || elements == NULL || nombre == NULL) {
+        return -1;
+    }
+    *elements = NULL;
+    *nombre = 0;
+
+    uint32_t longueur = (uint32_t)strlen(distant);
+    if (reseau_envoyer_message(fd, MSG_LISTER, 0, distant, longueur) != 0) {
+        return -1;
+    }
+
+    while (1) {
+        entete_message entete;
+        void *donnees = NULL;
+        if (reseau_recevoir_message(fd, &entete, &donnees) != 0) {
+            return abandonner_liste(elements, nombre);
+        }
+
+        if (entete.type == MSG_FIN_LISTE) {
+            free(donnees);
+            return 0;
+        }
+
+        info_element info;
+        int lu = -1;
+        if (entete.type == MSG_ELEMENT) {
+            lu = protocole_decoder_info(donnees, entete.longueur, &info);
+        }
+        free(donnees);
+        if (lu < 0) {
+            return abandonner_liste(elements, nombre);
+        }
+
+        element_distant *agrandi = realloc(*elements, (*nombre + 1) * sizeof(element_distant));
+        if (agrandi == NULL) {
+            return abandonner_liste(elements, nombre);
+        }
+        *elements = agrandi;
+
+        (*elements)[*nombre].nom = strdup(info.chemin);
+        (*elements)[*nombre].est_dossier = (info.type == ELEMENT_DOSSIER);
+        (*elements)[*nombre].taille = info.taille;
+        (*elements)[*nombre].mode = info.mode;
+        (*nombre)++;
+    }
+}
 void client_liberer_liste(element_distant *elements, size_t nombre) {
     if (elements == NULL) {
         return;
