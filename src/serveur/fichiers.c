@@ -11,6 +11,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include "commun/protocole.h"
+#include "reseau/reseau.h"
 #include "serveur/serveur.h"
 
 /**
@@ -90,10 +92,63 @@ int fichiers_resoudre_chemin(const char *racine, const char *relatif, char *sort
     return 0;
 }
 
+/**
+ * @brief Envoie au client le contenu d'un dossier.
+ *
+ * Un MSG_ELEMENT par fichier ou sous-dossier (nom, type, taille, droits),
+ * puis MSG_FIN_LISTE. Les liens symboliques et fichiers spéciaux sont ignorés,
+ * comme dans le module transfert.
+ *
+ * @param fd connexion avec le client
+ * @param chemin_absolu dossier à lister, déjà vérifié par fichiers_resoudre_chemin
+ * @return 0 si la réponse a été envoyée (liste ou MSG_ERREUR), -1 si la connexion a échoué
+ */
 int fichiers_lister(int fd, const char *chemin_absolu) {
-    (void)fd;
-    (void)chemin_absolu;
-    return -1; /* TODO [Louis] : opendir / readdir / stat (dépend de reseau_envoyer_message) */
+    if (chemin_absolu == NULL) {
+        return -1;
+    }
+    DIR *dossier = opendir(chemin_absolu);
+    if (dossier == NULL) {
+        return reseau_envoyer_erreur(fd, ERR_PERMISSION, "dossier illisible");
+    }
+
+    info_element info;
+    uint8_t tampon[TAILLE_FIXE_ELEMENT + LONGUEUR_CHEMIN_MAX];
+    int resultat = 0;
+    struct dirent *entree;
+    while ((entree = readdir(dossier)) != NULL) {
+        if (strcmp(entree->d_name, ".") == 0 || strcmp(entree->d_name, "..") == 0) {
+            continue;
+        }
+        char chemin[PATH_MAX];
+        int n = snprintf(chemin, sizeof(chemin), "%s/%s", chemin_absolu, entree->d_name);
+        struct stat infos;
+        if (n < 0 || (size_t)n >= sizeof(chemin) || lstat(chemin, &infos) != 0) {
+            continue;
+        }
+        if (!S_ISREG(infos.st_mode) && !S_ISDIR(infos.st_mode)) {
+            continue;
+        }
+
+        memset(&info, 0, sizeof(info));
+        info.type = S_ISDIR(infos.st_mode) ? ELEMENT_DOSSIER : ELEMENT_FICHIER;
+        info.mode = (uint32_t)(infos.st_mode & 0777);
+        info.taille = S_ISDIR(infos.st_mode) ? 0 : (uint64_t)infos.st_size;
+        strncpy(info.chemin, entree->d_name, LONGUEUR_CHEMIN_MAX - 1);
+
+        int octets = protocole_encoder_info(&info, tampon, sizeof(tampon));
+        if (octets < 0 ||
+            reseau_envoyer_message(fd, MSG_ELEMENT, 0, tampon, (uint32_t)octets) != 0) {
+            resultat = -1;
+            break;
+        }
+    }
+    closedir(dossier);
+
+    if (resultat != 0) {
+        return -1;
+    }
+    return reseau_envoyer_message(fd, MSG_FIN_LISTE, 0, NULL, 0);
 }
 
 /**
