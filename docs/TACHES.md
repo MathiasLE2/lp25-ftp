@@ -8,17 +8,17 @@ Cochez les cases au fur et à mesure (`- [x]`).
 
 - [x] `main.c` : valider le port avec `strtol`
 - [ ] `main.c` : demander le mot de passe sans écho (termios) et le chemin source s'ils manquent
-- [ ] `client.c` : `client_connecter` (connexion puis `MSG_AUTH`)
-- [ ] `client.c` : `client_lister`, `client_envoyer`, `client_telecharger`, `client_supprimer`
-- [ ] `interface.c` : menu ncurses à deux panneaux (local / serveur), navigation, sélection multiple, actions
+- [x] `client.c` : `client_connecter` (connexion puis `MSG_AUTH`)
+- [x] `client.c` : `client_lister`, `client_envoyer`, `client_telecharger`, `client_supprimer`
+- [x] `interface.c` : menu ncurses à deux panneaux (local / serveur), navigation, sélection multiple, actions
 - [ ] `animation.c` : Mario (envoi brut) et Sonic (envoi compressé), vitesse et nombre de colis selon le débit
 
 ## Arthur : transfert et compression (`src/transfert/`)
 
-- [ ] `compression.c` : `compresser_bloc` et `decompresser_bloc` (zlib)
-- [ ] `transfert.c` : `transfert_taille_totale` (taille récursive)
-- [ ] `transfert.c` : `transfert_envoyer_chemin` (un fichier, puis les dossiers récursifs, option compression)
-- [ ] `transfert.c` : `transfert_recevoir_chemin` (recréer fichiers et dossiers, appeler le `rappel_progression`)
+- [x] `compression.c` : `compresser_bloc` et `decompresser_bloc` (zlib)
+- [x] `transfert.c` : `transfert_taille_totale` (taille récursive)
+- [x] `transfert.c` : `transfert_envoyer_chemin` (un fichier, puis les dossiers récursifs, option compression)
+- [x] `transfert.c` : `transfert_recevoir_chemin` (recréer fichiers et dossiers, appeler le `rappel_progression`)
 
 ## Antoine : réseau et protocole (`src/reseau/`, `src/commun/`)
 
