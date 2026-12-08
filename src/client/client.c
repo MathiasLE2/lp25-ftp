@@ -99,16 +99,14 @@ int client_supprimer(int fd, const char *distant) {
     if (reseau_recevoir_message(fd, &reponse, &donnees) != 0) {
         return -1;
     }
-    free(donnees);   
+    free(donnees);
 
-     if (reponse.type != MSG_OK) {
-        fprintf(stderr, "Impossible de supprimer %s sur le serveur\n", distant);
+    if (reponse.type != MSG_OK) {
+        fprintf(stderr, "Le serveur a refusé de supprimer %s\n", distant);
         return -1;
     }
-
     return 0;
 }
-
 void client_liberer_liste(element_distant *elements, size_t nombre) {
     if (elements == NULL) {
         return;
