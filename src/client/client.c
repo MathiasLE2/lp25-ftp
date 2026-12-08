@@ -1,3 +1,10 @@
+
+/**
+ * @file client.c
+ * @brief Actions de haut niveau du client (Mathias).
+ */
+
+
 #include <stdio.h>   
 #include <stdlib.h> 
 #include <string.h>  
