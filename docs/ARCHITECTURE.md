@@ -1,6 +1,4 @@
-# LP25 : serveur et client FTP en C (proposition d'architecture)
-
-Proposition de départ, rédigée à partir du README du dépôt `KodjoTossou/lp25-a26` (3 décembre 2026). Tout est à discuter en équipe, mais le point 4 (protocole) doit être figé **avant** que chacun code sa partie.
+# LP25 : serveur et client FTP en C
 
 ## 1. Le sujet en bref
 
@@ -17,13 +15,10 @@ Un **serveur** (`serveur_ftp`) et un **client** (`client_ftp`) en C, qui communi
 Autres options client : `-h`, `-s` serveur, `-P` port (défaut 2121), `-p` mot de passe (sinon demandé), `-f` chemin source.
 Options serveur : `-h`, `-P` port, `-p` mot de passe, `-r` racine servie, `-m` multi-connexions (sinon un client à la fois).
 
-**Évaluation** : soutenance de 10 min à 4 (temps de parole équilibrés) + 10 min de questions, et le code : `make` qui compile, historique git avec des commits de **tous** les membres, gestion des erreurs, conventions de code, doxygen, peu de fuites (valgrind). **Doit compiler sous Linux, sinon −5/20.**
-
-Le README ne donne **aucune date de rendu ni de soutenance** : à vérifier sur Moodle ou auprès de l'enseignant.
 
 ## 2. Vue d'ensemble
 
-Un dossier par module du sujet, et chaque dossier a un seul responsable. La liste des tâches par personne est dans [TACHES.md](TACHES.md). Les noms sont en français : `network` du sujet devient `reseau/`, `server` devient `serveur/`, `transfer` devient `transfert/`, et `client` reste `client/`. La correspondance complète anglais, français est dans [NOMS.md](NOMS.md).
+Un dossier par module du sujet, et chaque dossier a un seul responsable. La liste des tâches par personne est dans [TACHES.md](TACHES.md). Les noms sont en français : `network` du sujet devient `reseau/`, `server` devient `serveur/`, `transfer` devient `transfert/`, et `client` reste `client/`. 
 
 ```mermaid
 flowchart LR
@@ -46,8 +41,6 @@ flowchart LR
     NET --> PR["commun/protocole<br/>format des messages"]
 ```
 
-Règle de dépendance : une flèche va toujours vers le bas. `reseau` ne connaît ni les fichiers ni l'écran, `transfert` ne connaît pas l'écran (il appelle juste un `rappel_progression`), et ni `client` ni `serveur` ne s'appellent entre eux.
-
 ## 3. Arborescence
 
 ```
@@ -61,18 +54,18 @@ lp25-ftp/
     ├── reseau/               # Poste 1
     │   ├── reseau.h
     │   └── reseau.c          # sockets, envoyer_tout / recevoir_tout, envoi / réception de messages
-    ├── transfert/            # Arthur
+    ├── transfert/            # Poste 2
     │   ├── transfert.h
     │   ├── transfert.c       # blocs, parcours récursif, statistiques de débit
     │   ├── compression.h
     │   └── compression.c     # zlib
-    ├── serveur/              # Poste 2
+    ├── serveur/              # Poste 3
     │   ├── serveur.h
     │   ├── main.c            # options du serveur
     │   ├── serveur.c         # boucle accept, mono puis multi, aiguillage des requêtes
     │   ├── authentification.c # vérification du mot de passe
     │   └── fichiers.c        # list, delete, confinement dans la racine
-    └── client/               # Mathias
+    └── client/               # Poste 4
         ├── client.h
         ├── main.c            # options du client, mode direct
         ├── client.c          # connexion, auth, upload, download, remove, list
@@ -83,9 +76,7 @@ lp25-ftp/
 
 Les includes s'écrivent avec le dossier : `#include "reseau/reseau.h"`. On voit ainsi tout de suite de quel module vient une fonction.
 
-**Nommage** : chaque fonction publique porte le préfixe de son module (`protocole_`, `reseau_`, `transfert_`, `compresser_`, `serveur_`, `fichiers_`, `client_`, `interface_`, `animation_`). Tout le reste est `static` dans son `.c`.
-
-## 4. Protocole applicatif (le contrat entre les 4 parties)
+## 4. Protocole applicatif
 
 Chaque message = un en-tête de 8 octets + une charge utile. Les structures de `protocole.h` ne sont **jamais envoyées telles quelles** (le compilateur peut y ajouter du remplissage) : `protocole.c` écrit chaque champ un par un, en ordre réseau.
 
@@ -145,45 +136,9 @@ Répartition au 3 décembre : Mathias et Arthur ont choisi leur partie. Louis et
 | Personne | Partie | Contenu |
 |---|---|---|
 | **Mathias** | Client : options, saisie, menu ncurses, animations | `client/main.c` (getopt_long, saisie du mot de passe sans écho et du chemin source), `client/client.c` (connexion, actions), `client/interface.c` (deux panneaux source/serveur, navigation, sélection multiple, actions), `client/animation.c` (Mario, Sonic) |
-| **Poste 2** (Louis ou Antoine) | Serveur | `serveur/`, mono/multi avec `fork`, authentification, `fichiers.c` (lister, télécharger, recevoir, supprimer récursif, confinement dans la racine, droits) |
+| **Louis**  | Serveur | `serveur/`, mono/multi avec `fork`, authentification, `fichiers.c` (lister, télécharger, recevoir, supprimer récursif, confinement dans la racine, droits) |
 | **Arthur** | Transfert + compression | `transfert.c` (blocs, parcours récursif des dossiers, recréation côté réception, stats de débit), `compression.c` (zlib) |
-| **Poste 1** (Louis ou Antoine) | Réseau + protocole | `commun/protocole.*` (encodage des messages), `reseau/` (sockets, envoi et réception de messages), `Makefile` |
+| **Antoine** | Réseau + protocole | `commun/protocole.*` (encodage des messages), `reseau/` (sockets, envoi et réception de messages), `Makefile` |
 
 Chacun écrit aussi les commentaires doxygen et les tests de sa partie, et présente sa partie pendant ~2 min 30 à la soutenance.
 
-## 7. Ordre de réalisation
-
-Choix de l'équipe : on fait d'abord fonctionner **un seul client à la fois** (mode par défaut du sujet), puis on ajoute le mode `-m` plusieurs clients.
-
-### Phase 1 : un seul client
-
-1. **Les quatre ensemble (1 séance)** : valider ce document et figer `protocole.h`. Chacun crée sa branche.
-2. **En parallèle, sans attendre les autres** :
-   - Poste 1, réseau : `reseau/reseau.c` et `commun/protocole.c` en premier, car les autres en dépendent.
-   - Poste 2, serveur : boucle du serveur mono-connexion (`listen`, puis `accept` d'un client, traitement, retour à `accept`), authentification, `fichiers_resoudre_chemin` et `fichiers_lister`.
-   - Arthur : `compression.c` et `transfert_taille_totale`, testables seuls ; puis l'envoi d'un fichier en blocs, testé dans un fichier local.
-   - Mathias : options du client (`client/main.c`), menu ncurses sur le disque local et animations Mario et Sonic avec un faux débit.
-3. **Premier bout en bout** : authentification, LIST, envoi brut d'un fichier, téléchargement.
-4. **Compléter** : dossiers récursifs, suppression, compression, branchement de l'UI et des animations sur le vrai débit.
-
-### Phase 2 : plusieurs clients
-
-5. **Mode `-m`** (Poste 2) : après `accept`, `fork()` ; le fils traite le client et se termine, le père retourne à `accept`. Ajouter un gestionnaire `SIGCHLD` avec `waitpid(-1, NULL, WNOHANG)` pour éviter les zombies. Comme `serveur_traiter_client` est déjà isolée en phase 1, c'est une vingtaine de lignes.
-6. **Tests à plusieurs** : deux clients qui envoient en même temps, deux clients sur le même fichier.
-
-### Fin de projet
-
-7. **Robustesse** : cas d'erreur (pointeurs NULL, connexion coupée, chemin inexistant, droits refusés, `../`), `valgrind` sur client et serveur, relecture croisée des conventions.
-8. **Soutenance** : contexte, choix techniques (protocole, fork vs threads, zlib), difficultés, RETEX, conclusion.
-
-## 8. Points à faire confirmer par l'enseignant
-
-- Date de rendu et de soutenance.
-- zlib (`-lz`) est-il accepté comme algorithme « de type zip » ?
-- Que veut dire « le contenu qui lui appartient » et « les droits » avec un seul mot de passe : simples droits Unix (`access()`) ou notion de propriétaire par utilisateur ?
-
-## 9. Règles d'équipe conseillées
-
-- Une branche par fonctionnalité, fusion par pull request relue par un autre membre.
-- Chacun commite avec son propre compte (l'historique est noté).
-- Compiler avec `-Wall -Wextra -Werror` dès le début, et tester sous Linux.
