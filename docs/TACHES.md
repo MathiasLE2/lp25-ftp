@@ -7,7 +7,7 @@ Cochez les cases au fur et à mesure (`- [x]`).
 ## Mathias : le client (`src/client/`)
 
 - [x] `main.c` : valider le port avec `strtol`
-- [ ] `main.c` : demander le mot de passe sans écho (termios) et le chemin source s'ils manquent
+- [x] `main.c` : demander le mot de passe sans écho (termios) et le chemin source s'ils manquent
 - [x] `client.c` : `client_connecter` (connexion puis `MSG_AUTH`)
 - [x] `client.c` : `client_lister`, `client_envoyer`, `client_telecharger`, `client_supprimer`
 - [x] `interface.c` : menu ncurses à deux panneaux (local / serveur), navigation, sélection multiple, actions
