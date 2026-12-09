@@ -1,9 +1,5 @@
 # Qui fait quoi
 
-Chaque `TODO` du code indique son responsable entre crochets, par exemple `TODO [Arthur]`.
-Pour voir ses tâches : `grep -rn "TODO \[Mathias\]" src`. Le réseau est le **Poste 1** et le serveur le **Poste 2**, en attendant que Louis et Antoine choisissent.
-Cochez les cases au fur et à mesure (`- [x]`).
-
 ## Mathias : le client (`src/client/`)
 
 - [x] `main.c` : valider le port avec `strtol`
