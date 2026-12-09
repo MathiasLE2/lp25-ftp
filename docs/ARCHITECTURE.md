@@ -76,44 +76,8 @@ lp25-ftp/
 
 Les includes s'écrivent avec le dossier : `#include "reseau/reseau.h"`. On voit ainsi tout de suite de quel module vient une fonction.
 
-## 4. Protocole applicatif
 
-Chaque message = un en-tête de 8 octets + une charge utile. Les structures de `protocole.h` ne sont **jamais envoyées telles quelles** (le compilateur peut y ajouter du remplissage) : `protocole.c` écrit chaque champ un par un, en ordre réseau.
-
-| Octets | Champ | Rôle |
-|---|---|---|
-| 0 | `type` | un des 12 `type_message` |
-| 1 | `flags` | `DRAPEAU_COMPRESSE`… |
-| 2-3 | réservé | 0 |
-| 4-7 | `length` | taille de la charge utile |
-
-Les 12 types : `MSG_AUTH`, `MSG_OK`, `MSG_ERREUR`, `MSG_LISTER`, `MSG_FIN_LISTE`, `MSG_TELECHARGER`, `MSG_SUPPRIMER`, `MSG_ELEMENT`, `MSG_BLOC`, `MSG_FIN_ELEMENT`, `MSG_FIN_TRANSFERT`, `MSG_FIN_SESSION`.
-
-### Envoi d'un fichier (`-u`, un seul client)
-
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant S as Serveur
-    C->>S: MSG_AUTH "secret"
-    S-->>C: MSG_OK
-    C->>S: MSG_ELEMENT (fichier, "rapport.txt", taille, droits)
-    loop pour chaque bloc de 64 Kio
-        C->>S: MSG_BLOC
-    end
-    C->>S: MSG_FIN_ELEMENT
-    C->>S: MSG_FIN_TRANSFERT
-    S-->>C: MSG_OK (ou MSG_ERREUR + code)
-    C->>S: MSG_FIN_SESSION
-```
-
-- **Dossier** : on répète `ELEMENT / BLOC… / FIN_ELEMENT` pour chaque élément, avec des chemins relatifs ; un dossier n'a pas de blocs.
-- **Téléchargement** : `MSG_TELECHARGER` puis le serveur renvoie la même séquence dans l'autre sens. Une seule fonction d'envoi et une seule de réception servent donc des deux côtés.
-- **Listing** : `MSG_LISTER`, puis le serveur répond par N `MSG_ELEMENT` et un `MSG_FIN_LISTE`.
-- **Suppression** : `MSG_SUPPRIMER`, réponse `MSG_OK` ou `MSG_ERREUR`.
-- **Compression** : chaque bloc est compressé avec zlib, `DRAPEAU_COMPRESSE` est levé et la charge utile commence par la taille décompressée (4 octets).
-
-## 5. Interfaces des modules
+## 4. Interfaces des modules
 
 Les signatures complètes et commentées sont dans les `.h` de chaque dossier ; ce sont elles qui font foi. Résumé :
 
@@ -129,7 +93,7 @@ Les signatures complètes et commentées sont dans les `.h` de chaque dossier ; 
 
 L'animation est un `rappel_progression` : `transfert` l'appelle après chaque bloc avec le nombre d'octets faits, le total et le débit. Le nombre de colis dépend de la taille totale, la vitesse du personnage du débit mesuré. Mario porte les colis de A à B, Sonic fait des allers-retours.
 
-## 6. Répartition à 4
+## 5. Répartition à 4
 
 Répartition au 3 décembre : Mathias et Arthur ont choisi leur partie. Louis et Antoine doivent encore choisir entre « Poste 1 » (réseau et protocole) et « Poste 2 » (serveur).
 
