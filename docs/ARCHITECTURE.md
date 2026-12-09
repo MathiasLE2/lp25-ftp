@@ -18,8 +18,6 @@ Options serveur : `-h`, `-P` port, `-p` mot de passe, `-r` racine servie, `-m` m
 
 ## 2. Vue d'ensemble
 
-Un dossier par module du sujet, et chaque dossier a un seul responsable. La liste des tâches par personne est dans [TACHES.md](TACHES.md). Les noms sont en français : `network` du sujet devient `reseau/`, `server` devient `serveur/`, `transfer` devient `transfert/`, et `client` reste `client/`. 
-
 ```mermaid
 flowchart LR
     subgraph Client["client_ftp"]
@@ -79,8 +77,6 @@ Les includes s'écrivent avec le dossier : `#include "reseau/reseau.h"`. On voit
 
 ## 4. Interfaces des modules
 
-Les signatures complètes et commentées sont dans les `.h` de chaque dossier ; ce sont elles qui font foi. Résumé :
-
 | Module | Fonctions principales |
 |---|---|
 | `commun/protocole` | `protocole_encoder_entete`, `protocole_decoder_entete`, `protocole_encoder_element`, `protocole_decoder_element` |
@@ -91,11 +87,9 @@ Les signatures complètes et commentées sont dans les `.h` de chaque dossier ; 
 | `client` | `client_connecter`, `client_envoyer`, `client_telecharger`, `client_supprimer`, `client_lister`, `client_deconnecter` |
 | `client/interface` | `interface_lancer`, `animation_progression` |
 
-L'animation est un `rappel_progression` : `transfert` l'appelle après chaque bloc avec le nombre d'octets faits, le total et le débit. Le nombre de colis dépend de la taille totale, la vitesse du personnage du débit mesuré. Mario porte les colis de A à B, Sonic fait des allers-retours.
+
 
 ## 5. Répartition à 4
-
-Répartition au 3 décembre : Mathias et Arthur ont choisi leur partie. Louis et Antoine doivent encore choisir entre « Poste 1 » (réseau et protocole) et « Poste 2 » (serveur).
 
 | Personne | Partie | Contenu |
 |---|---|---|
@@ -104,5 +98,5 @@ Répartition au 3 décembre : Mathias et Arthur ont choisi leur partie. Louis et
 | **Arthur** | Transfert + compression | `transfert.c` (blocs, parcours récursif des dossiers, recréation côté réception, stats de débit), `compression.c` (zlib) |
 | **Antoine** | Réseau + protocole | `commun/protocole.*` (encodage des messages), `reseau/` (sockets, envoi et réception de messages), `Makefile` |
 
-Chacun écrit aussi les commentaires doxygen et les tests de sa partie, et présente sa partie pendant ~2 min 30 à la soutenance.
+
 
