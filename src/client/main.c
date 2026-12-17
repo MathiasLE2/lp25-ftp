@@ -199,11 +199,13 @@ int main(int argc, char *argv[]) {
     case MODE_ENVOI_COMPRESSE:
         ret = client_envoyer(fd, cfg.source, cfg.mode == MODE_ENVOI_COMPRESSE,
                              animation_progression, NULL);
+        animation_terminer();
         break;
     case MODE_TELECHARGEMENT:
         for (int i = 0; i < cfg.nb_cibles && ret == 0; ++i) {
             ret = client_telecharger(fd, cfg.cibles[i], cfg.source, animation_progression, NULL);
         }
+        animation_terminer();
         break;
     case MODE_SUPPRESSION:
         for (int i = 0; i < cfg.nb_cibles && ret == 0; ++i) {

@@ -183,6 +183,9 @@ static void lancer_action(int fd, int touche) {
         }
     }
 
+    if (touche != 'r') {
+        animation_terminer(); // laisse voir la scène finale avant de réafficher le menu
+    }
     snprintf(message, sizeof(message), "Termine : %d reussi(s), %d echec(s)", reussis, rates);
     lire_dossier_local();
     lire_dossier_serveur(fd);
