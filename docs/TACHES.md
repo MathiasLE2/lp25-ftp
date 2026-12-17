@@ -28,7 +28,7 @@
 
 ## Louis : serveur (`src/serveur/`)
 
-- [ ] `main.c` : valider le port, résoudre la racine avec `realpath()`
+- [x] `main.c` : valider le port, résoudre la racine avec `realpath()`
 - [x] `authentification.c` : `serveur_verifier_mot_de_passe`
 - [x] `fichiers.c` : `fichiers_resoudre_chemin` (refuser toute sortie de la racine)
 - [x] `fichiers.c` : `fichiers_lister`, `fichiers_supprimer_recursif`
